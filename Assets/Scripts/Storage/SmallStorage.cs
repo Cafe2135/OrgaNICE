@@ -1,46 +1,44 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class SmallStorage : MonoBehaviour
 {
-    [Header("Drawer Movement Settings")]
-    [Tooltip("The moving drawer mesh transform.")]
-    [SerializeField] private Transform drawerTransform;
-
-    [Tooltip("Vector direction for sliding (e.g., X: 0, Y: 0, Z: 1 for forward or Z: -1 for backward).")]
+    [Header("Storage Type & Sliding")]
+    [Tooltip("Enable for sliding drawers. Uncheck later for doorless shelves/cabinets.")]
+    [SerializeField] private bool isSlidingDrawer = true;
+    [Tooltip("Input 1, 0, or -1 for X, Y, Z local sliding direction.")]
     [SerializeField] private Vector3 slideDirection = new Vector3(0f, 0f, 1f);
-
-    [Tooltip("How far out the drawer slides when opened.")]
     [SerializeField] private float slideDistance = 0.4f;
+    [SerializeField] private float slideSpeed = 6f;
 
-    [Tooltip("Speed of the sliding animation.")]
-    [SerializeField] private float slideSpeed = 5f;
-
-    [Header("Camera & Shelf Slots")]
+    [Header("Camera & Snap Slots")]
     [SerializeField] private Transform cameraAnchor;
     [SerializeField] private List<Transform> snapSlots = new List<Transform>();
 
-    [Header("Scoring System Reference")]
+    [Header("Optional Scoring Reference")]
     [SerializeField] private ScoreDisplay scoreDisplay;
+    [SerializeField] private bool awardScoreOnPlace = true;
+
+    private Vector3 closedLocalPos;
+    private Vector3 openLocalPos;
+    private bool isOpen = false;
 
     private readonly Dictionary<Transform, InteractableItem> slotOccupants = new Dictionary<Transform, InteractableItem>();
 
-    private Vector3 closedLocalPos;
-    private Coroutine slideRoutine;
-
     public Transform CameraAnchor => cameraAnchor;
     public List<Transform> SnapSlots => snapSlots;
-    public bool IsOpen { get; private set; } = false;
+    public bool IsOpen => isOpen;
 
     void Awake()
     {
-        if (scoreDisplay == null) scoreDisplay = FindFirstObjectByType<ScoreDisplay>();
-
-        if (drawerTransform != null)
+        if (scoreDisplay == null)
         {
-            closedLocalPos = drawerTransform.localPosition;
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
         }
+
+        closedLocalPos = transform.localPosition;
+        Vector3 dir = slideDirection.sqrMagnitude > 0.001f ? slideDirection.normalized : Vector3.forward;
+        openLocalPos = closedLocalPos + (dir * slideDistance);
 
         foreach (var slot in snapSlots)
         {
@@ -51,52 +49,30 @@ public class SmallStorage : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        if (!isSlidingDrawer) return;
+
+        Vector3 targetPos = isOpen ? openLocalPos : closedLocalPos;
+        if (Vector3.Distance(transform.localPosition, targetPos) > 0.0005f)
+        {
+            transform.localPosition = Vector3.Lerp(transform.localPosition, targetPos, Time.deltaTime * slideSpeed);
+        }
+        else
+        {
+            transform.localPosition = targetPos;
+        }
+    }
+
     public void OpenDrawer()
     {
-        if (IsOpen) return;
-        if (drawerTransform == null)
-        {
-            Debug.LogError($"[SmallStorage] Drawer Transform is not assigned on {gameObject.name}!");
-            return;
-        }
-
-        IsOpen = true;
-
-        // Calculate target open position dynamically using Direction * Distance
-        Vector3 directionNormalized = slideDirection.normalized;
-        if (slideDirection == Vector3.zero) directionNormalized = Vector3.forward;
-
-        Vector3 targetOpenPos = closedLocalPos + (directionNormalized * slideDistance);
-        AnimateDrawer(targetOpenPos);
+        isOpen = true;
     }
 
     public void CloseDrawer()
     {
-        if (!IsOpen) return;
-        if (drawerTransform == null) return;
-
-        IsOpen = false;
-        AnimateDrawer(closedLocalPos);
+        isOpen = false;
     }
-
-    private void AnimateDrawer(Vector3 targetPos)
-    {
-        if (slideRoutine != null) StopCoroutine(slideRoutine);
-        slideRoutine = StartCoroutine(SlideRoutine(targetPos));
-    }
-
-    private IEnumerator SlideRoutine(Vector3 targetPos)
-    {
-        while (Vector3.Distance(drawerTransform.localPosition, targetPos) > 0.001f)
-        {
-            drawerTransform.localPosition = Vector3.Lerp(drawerTransform.localPosition, targetPos, Time.deltaTime * slideSpeed);
-            yield return null;
-        }
-        drawerTransform.localPosition = targetPos;
-        slideRoutine = null;
-    }
-
-    // --- Slot & Drag-and-Drop Management ---
 
     public Transform GetClosestFreeSlot(Vector3 worldPoint, float maxDistance = 1.2f)
     {
@@ -105,7 +81,8 @@ public class SmallStorage : MonoBehaviour
 
         foreach (var slot in snapSlots)
         {
-            if (slot == null || slotOccupants[slot] != null) continue;
+            if (slot == null) continue;
+            if (slotOccupants.TryGetValue(slot, out InteractableItem occupant) && occupant != null) continue;
 
             float dist = Vector3.Distance(worldPoint, slot.position);
             if (dist < minDistance)
@@ -118,10 +95,9 @@ public class SmallStorage : MonoBehaviour
         return bestSlot;
     }
 
-    public bool PlaceItemInSlot(InteractableItem item, Transform targetSlot, float currentYRotation)
+    public bool PlaceItemInSlot(InteractableItem item, Transform targetSlot, float yRotation = 0f)
     {
-        if (item == null || item.Size != ItemSize.Small) return false;
-        if (!snapSlots.Contains(targetSlot) || slotOccupants[targetSlot] != null) return false;
+        if (item == null || targetSlot == null || !snapSlots.Contains(targetSlot)) return false;
 
         slotOccupants[targetSlot] = item;
         item.LockInStorage();
@@ -131,22 +107,33 @@ public class SmallStorage : MonoBehaviour
         item.transform.position = targetSlot.position;
 
         Quaternion baseFlatRot = item.GetFlatBaseRotation(targetSlot);
-        item.transform.rotation = Quaternion.AngleAxis(currentYRotation, targetSlot.up) * baseFlatRot;
+        item.transform.rotation = Quaternion.AngleAxis(yRotation, Vector3.up) * baseFlatRot;
 
-        Collider[] colliders = item.GetComponentsInChildren<Collider>();
-        foreach (var col in colliders)
+        ApplyScore(item, isPlacing: true);
+        UpdateGlobalObjectiveProgress();
+        return true;
+    }
+
+    public void RemoveItem(InteractableItem item)
+    {
+        if (item == null) return;
+
+        Transform slot = GetSlotOfItem(item);
+        if (slot != null)
         {
-            col.enabled = true;
+            slotOccupants[slot] = null;
+            ApplyScore(item, isPlacing: false);
         }
 
-        ApplyScoreDelta(item, isPlacing: true);
+        item.transform.SetParent(null);
+        item.UnlockFromStorage();
         UpdateGlobalObjectiveProgress();
-
-        return true;
     }
 
     public Transform GetSlotOfItem(InteractableItem item)
     {
+        if (item == null) return null;
+
         foreach (var pair in slotOccupants)
         {
             if (pair.Value == item) return pair.Key;
@@ -154,40 +141,30 @@ public class SmallStorage : MonoBehaviour
         return null;
     }
 
-    public void RemoveItem(InteractableItem item)
+    private void ApplyScore(InteractableItem item, bool isPlacing)
     {
-        Transform slot = GetSlotOfItem(item);
-        if (slot != null) slotOccupants[slot] = null;
-        if (item != null)
+        if (!awardScoreOnPlace || item == null) return;
+
+        if (scoreDisplay == null)
         {
-            ApplyScoreDelta(item, isPlacing: false);
-
-            item.transform.SetParent(null);
-            item.UnlockFromStorage();
-
-            UpdateGlobalObjectiveProgress();
-        }
-    }
-
-    private void ApplyScoreDelta(InteractableItem item, bool isPlacing)
-    {
-        if (scoreDisplay == null || item == null) return;
-
-        int points = item.DrawerPlacementPoints;
-        int scoreDelta = 0;
-
-        switch (item.Tag)
-        {
-            case ItemTag.Needed:
-                scoreDelta = isPlacing ? points : -points;
-                break;
-
-            case ItemTag.Trash:
-                scoreDelta = isPlacing ? -points : points;
-                break;
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+            if (scoreDisplay == null) return;
         }
 
-        if (scoreDelta != 0) scoreDisplay.AddScore(scoreDelta);
+        int delta = 0;
+        if (item.Tag == ItemTag.Needed)
+        {
+            delta = isPlacing ? item.DrawerPlacementPoints : -item.DrawerPlacementPoints;
+        }
+        else if (item.Tag == ItemTag.Trash)
+        {
+            delta = isPlacing ? -item.TrashPoints : item.TrashPoints;
+        }
+
+        if (delta != 0)
+        {
+            scoreDisplay.AddScore(delta);
+        }
     }
 
     private void UpdateGlobalObjectiveProgress()
@@ -195,17 +172,26 @@ public class SmallStorage : MonoBehaviour
         if (LevelObjectiveManager.Instance == null) return;
 
         int totalCorrectlyPlaced = 0;
-
+        PlacementZone[] allZones = FindObjectsByType<PlacementZone>(FindObjectsSortMode.None);
         InteractableItem[] allItems = FindObjectsByType<InteractableItem>(FindObjectsSortMode.None);
+
         foreach (var item in allItems)
         {
-            if (item != null && 
-                item.gameObject.activeInHierarchy && 
-                item.Tag == ItemTag.Needed && 
-                item.Size == ItemSize.Small && 
-                item.IsInStorage)
+            if (item == null || !item.gameObject.activeInHierarchy || item.Tag != ItemTag.Needed) continue;
+
+            if (item.IsInStorage)
             {
                 totalCorrectlyPlaced++;
+                continue;
+            }
+
+            foreach (var zone in allZones)
+            {
+                if (zone != null && zone.IsItemInCorrectZone(item))
+                {
+                    totalCorrectlyPlaced++;
+                    break;
+                }
             }
         }
 

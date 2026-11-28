@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum ItemTag { Trash, Neutral, Needed }
 public enum ItemSize { Small, Large }
-public enum UpAxis { PositiveY, PositiveX, PositiveZ }
+public enum UpAxis { PositiveY, PositiveX, PositiveZ, NegativeY, NegativeX, NegativeZ }
 
 public class InteractableItem : MonoBehaviour
 {
@@ -18,6 +18,8 @@ public class InteractableItem : MonoBehaviour
     [SerializeField] private int trashPoints = 250;
 
     [Header("Drawer Flat Snapping")]
+    [Tooltip("Automatically lays the item on its broadest flat face using mesh bounds.")]
+    [SerializeField] private bool autoDetectFlatAxis = true;
     [SerializeField] private UpAxis flatUpAxis = UpAxis.PositiveY;
     [SerializeField] private Vector3 customRotationOffset = Vector3.zero;
 
@@ -35,7 +37,6 @@ public class InteractableItem : MonoBehaviour
 
     void Start()
     {
-        // Ignore solid collisions at start so items hidden under/behind furniture don't jitter or flip objects
         IgnoreHeavyObjectCollisions();
     }
 
@@ -72,18 +73,93 @@ public class InteractableItem : MonoBehaviour
         }
     }
 
-    public Quaternion GetFlatBaseRotation(Transform slotTransform)
+    public Quaternion GetFlatBaseRotation(Transform referenceTransform)
     {
-        Vector3 localUpVector = Vector3.up;
-        switch (flatUpAxis)
+        // Build a clean horizontal reference rotation (always aligned to world Vector3.up)
+        // so -90° Blender rotations on drawers or slots never tilt items sideways.
+        Vector3 flatForward = Vector3.forward;
+        if (referenceTransform != null)
         {
-            case UpAxis.PositiveX: localUpVector = Vector3.right; break;
-            case UpAxis.PositiveZ: localUpVector = Vector3.forward; break;
-            case UpAxis.PositiveY: localUpVector = Vector3.up; break;
+            flatForward = Vector3.ProjectOnPlane(referenceTransform.forward, Vector3.up);
+            if (flatForward.sqrMagnitude < 0.001f)
+            {
+                flatForward = Vector3.ProjectOnPlane(referenceTransform.up, Vector3.up);
+            }
+            if (flatForward.sqrMagnitude < 0.001f)
+            {
+                flatForward = Vector3.forward;
+            }
         }
 
+        Quaternion uprightReferenceRot = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+        Vector3 localUpVector = GetRootLocalFlatUpAxis();
         Quaternion alignment = Quaternion.FromToRotation(localUpVector, Vector3.up);
-        return slotTransform.rotation * alignment * Quaternion.Euler(customRotationOffset);
+
+        return uprightReferenceRot * alignment * Quaternion.Euler(customRotationOffset);
+    }
+
+    private Vector3 GetRootLocalFlatUpAxis()
+    {
+        if (!autoDetectFlatAxis)
+        {
+            switch (flatUpAxis)
+            {
+                case UpAxis.PositiveY: return Vector3.up;
+                case UpAxis.NegativeY: return Vector3.down;
+                case UpAxis.PositiveX: return Vector3.right;
+                case UpAxis.NegativeX: return Vector3.left;
+                case UpAxis.PositiveZ: return Vector3.forward;
+                case UpAxis.NegativeZ: return Vector3.back;
+            }
+        }
+
+        MeshFilter[] meshFilters = GetComponentsInChildren<MeshFilter>();
+        bool hasBounds = false;
+        Bounds rootLocalBounds = default;
+
+        foreach (var mf in meshFilters)
+        {
+            if (mf == null || mf.sharedMesh == null) continue;
+
+            Bounds mb = mf.sharedMesh.bounds;
+            Vector3 min = mb.min;
+            Vector3 max = mb.max;
+
+            for (int x = 0; x <= 1; x++)
+            {
+                for (int y = 0; y <= 1; y++)
+                {
+                    for (int z = 0; z <= 1; z++)
+                    {
+                        Vector3 localCorner = new Vector3(
+                            x == 0 ? min.x : max.x,
+                            y == 0 ? min.y : max.y,
+                            z == 0 ? min.z : max.z
+                        );
+                        Vector3 worldCorner = mf.transform.TransformPoint(localCorner);
+                        Vector3 rootCorner = transform.InverseTransformPoint(worldCorner);
+
+                        if (!hasBounds)
+                        {
+                            rootLocalBounds = new Bounds(rootCorner, Vector3.zero);
+                            hasBounds = true;
+                        }
+                        else
+                        {
+                            rootLocalBounds.Encapsulate(rootCorner);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (!hasBounds) return Vector3.up;
+
+        // Shortest bounding dimension is the thickness axis perpendicular to the flat face
+        Vector3 size = rootLocalBounds.size;
+        if (size.x <= size.y && size.x <= size.z) return Vector3.right;
+        if (size.z <= size.y && size.z <= size.x) return Vector3.forward;
+        return Vector3.up;
     }
 
     public void MarkDiscovered()
@@ -126,9 +202,7 @@ public class InteractableItem : MonoBehaviour
     {
         if (IsInStorage) return;
 
-        // Release from any PlacementZone before deactivating so it can snap again when dropped later
         DetachFromPlacementZone();
-
         MarkDiscovered();
         RestoreHeavyObjectCollisions();
         UnlockFromStorage();

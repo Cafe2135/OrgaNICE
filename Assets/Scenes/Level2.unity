@@ -368,81 +368,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 25619767}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
---- !u!1 &41366304
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 41366305}
-  - component: {fileID: 41366307}
-  - component: {fileID: 41366306}
-  m_Layer: 0
-  m_Name: PlacementZone
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &41366305
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 41366304}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.02003, y: -0.00793, z: 0.00689}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6904025542698127405}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &41366306
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 41366304}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b59fd041dc632e34f9153e0e06a5e8cb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  allowSmallItems: 1
-  allowLargeItems: 1
-  requireMatchingTag: 0
-  requiredTag: 2
-  snapToSurfaceHeight: 1
-  surfaceYOffset: 0.005
-  scoreDisplay: {fileID: 775950061}
-  awardScoreOnPlace: 1
-  enableDebugLogs: 1
---- !u!65 &41366307
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 41366304}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.016, y: 0.012, z: 0.0015}
-  m_Center: {x: 0, y: 0, z: 0.0001}
 --- !u!4 &50824379 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 018f1d93ecaa8a242bd7876824a7c0f5, type: 3}
@@ -1622,6 +1547,7 @@ MonoBehaviour:
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
   trashPoints: 0
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &284973510
@@ -3287,6 +3213,7 @@ MonoBehaviour:
   tablePlacementPoints: 300
   drawerPlacementPoints: 0
   trashPoints: 300
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &568819842
@@ -3363,14 +3290,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aac539e602aba840a2695e90720ee9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemName: Item
+  itemName: Phone
   icon: {fileID: 21300000, guid: 8e2e358d0297c974eac707f59895c799, type: 3}
-  itemTag: 1
+  itemTag: 2
   itemSize: 0
-  description: An item.
+  description: It's my phone
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &568866821
@@ -3899,6 +3827,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 300
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
 --- !u!136 &755508201
@@ -4060,6 +3989,7 @@ MonoBehaviour:
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
   trashPoints: 0
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
 --- !u!136 &758914956
@@ -4746,6 +4676,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &946052204
@@ -5466,6 +5397,7 @@ MonoBehaviour:
   tablePlacementPoints: 300
   drawerPlacementPoints: 0
   trashPoints: 300
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &1048389142
@@ -5711,6 +5643,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 300
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
 --- !u!136 &1077040654
@@ -6537,6 +6470,7 @@ MonoBehaviour:
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
   trashPoints: 0
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
 --- !u!136 &1211114133
@@ -6697,6 +6631,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1244868326}
+  - component: {fileID: 1244868329}
+  - component: {fileID: 1244868328}
+  - component: {fileID: 1244868327}
   m_Layer: 0
   m_Name: ID_Centered
   m_TagString: Untagged
@@ -6720,6 +6657,77 @@ Transform:
   - {fileID: 117136988993173087}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1244868327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244868325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4aac539e602aba840a2695e90720ee9b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  itemName: ID
+  icon: {fileID: 21300000, guid: 62fa39e9125518f4ba521596b19d4758, type: 3}
+  itemTag: 2
+  itemSize: 0
+  description: It's my ID
+  tablePlacementPoints: 100
+  drawerPlacementPoints: 300
+  trashPoints: 250
+  autoDetectFlatAxis: 1
+  flatUpAxis: 0
+  customRotationOffset: {x: 0, y: 0, z: 0}
+--- !u!65 &1244868328
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244868325}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.51, y: 0.05, z: 0.43}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!54 &1244868329
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1244868325}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
 --- !u!1 &1253295399
 GameObject:
   m_ObjectHideFlags: 0
@@ -7489,6 +7497,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 300
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
 --- !u!136 &1457575778
@@ -14965,7 +14974,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aac539e602aba840a2695e90720ee9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemName: 
+  itemName: Crumpled Paper
   icon: {fileID: 21300000, guid: 686222448efbef444aa0714a11c22227, type: 3}
   itemTag: 0
   itemSize: 0
@@ -14973,6 +14982,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &4268739684255338463
@@ -15478,21 +15488,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2218109735085508610}
   m_Mesh: {fileID: -7387706064836869012, guid: cd82859ea30aa0d47b2d59aff34e01b7, type: 3}
---- !u!4 &4594982721701294511
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6209062960701941136}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0.49991274, y: -0.50008726, z: -0.49991274, w: 0.50008726}
-  m_LocalPosition: {x: 0.019979505, y: -0.00812, z: 0.02057}
-  m_LocalScale: {x: 0.014639146, y: 0.014639146, z: 0.014639144}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 6904025542698127405}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!23 &4595935001506316565
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -16478,6 +16473,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &5174504941671755658
@@ -17247,7 +17243,7 @@ Transform:
   m_GameObject: {fileID: 6620861061536713459}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.15526009, z: 0}
+  m_LocalPosition: {x: -1.167, y: -0.15526009, z: 0}
   m_LocalScale: {x: 0.68, y: 0.68, z: 0.68}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -17361,9 +17357,6 @@ GameObject:
   - component: {fileID: 117136988993173087}
   - component: {fileID: 8727803536117139383}
   - component: {fileID: 8191680934381607095}
-  - component: {fileID: 8727803536117139386}
-  - component: {fileID: 8727803536117139385}
-  - component: {fileID: 8727803536117139384}
   m_Layer: 0
   m_Name: ID
   m_TagString: Untagged
@@ -17483,24 +17476,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2093655372122074967}
   m_Mesh: {fileID: -7387706064836869012, guid: cd82859ea30aa0d47b2d59aff34e01b7, type: 3}
---- !u!1 &6209062960701941136
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4594982721701294511}
-  - component: {fileID: 7441393670995972819}
-  - component: {fileID: 7500290984646545629}
-  m_Layer: 0
-  m_Name: Tray
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
 --- !u!1 &6222385968211906005
 GameObject:
   m_ObjectHideFlags: 0
@@ -18076,6 +18051,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &6620861061536713461
@@ -18586,8 +18562,6 @@ Transform:
   - {fileID: 1674618862993764641}
   - {fileID: 3975318363531834989}
   - {fileID: 1146360173582080673}
-  - {fileID: 4594982721701294511}
-  - {fileID: 41366305}
   - {fileID: 2609441447027843453}
   m_Father: {fileID: 2539820926080634248}
   m_LocalEulerAnglesHint: {x: -89.98, y: 90, z: 0}
@@ -18805,7 +18779,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4aac539e602aba840a2695e90720ee9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemName: 
+  itemName: Homework
   icon: {fileID: 21300000, guid: 6ba114b32a8c93b4a84a411c83622e49, type: 3}
   itemTag: 2
   itemSize: 0
@@ -18813,6 +18787,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &7032209947615397227
@@ -19432,6 +19407,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &7418935131510052232
@@ -19479,14 +19455,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!33 &7441393670995972819
-MeshFilter:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6209062960701941136}
-  m_Mesh: {fileID: 1384598064818046468, guid: bd496c7ea345f59428acda67ea7a0fb4, type: 3}
 --- !u!1 &7463693930591570894
 GameObject:
   m_ObjectHideFlags: 0
@@ -19528,52 +19496,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 6513138221367299652}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!23 &7500290984646545629
-MeshRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6209062960701941136}
-  m_Enabled: 1
-  m_CastShadows: 1
-  m_ReceiveShadows: 1
-  m_DynamicOccludee: 1
-  m_StaticShadowCaster: 0
-  m_MotionVectors: 1
-  m_LightProbeUsage: 1
-  m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 2
-  m_RayTraceProcedural: 0
-  m_RayTracingAccelStructBuildFlagsOverride: 0
-  m_RayTracingAccelStructBuildFlags: 1
-  m_SmallMeshCulling: 1
-  m_RenderingLayerMask: 1
-  m_RendererPriority: 0
-  m_Materials:
-  - {fileID: 8549932843688753126, guid: bd496c7ea345f59428acda67ea7a0fb4, type: 3}
-  - {fileID: -9201518812486296183, guid: bd496c7ea345f59428acda67ea7a0fb4, type: 3}
-  m_StaticBatchInfo:
-    firstSubMesh: 0
-    subMeshCount: 0
-  m_StaticBatchRoot: {fileID: 0}
-  m_ProbeAnchor: {fileID: 0}
-  m_LightProbeVolumeOverride: {fileID: 0}
-  m_ScaleInLightmap: 1
-  m_ReceiveGI: 1
-  m_PreserveUVs: 0
-  m_IgnoreNormalsForChartDetection: 0
-  m_ImportantGI: 0
-  m_StitchLightmapSeams: 1
-  m_SelectedEditorRenderState: 3
-  m_MinimumChartSize: 4
-  m_AutoUVMaxDistance: 0.5
-  m_AutoUVMaxAngle: 89
-  m_LightmapParameters: {fileID: 0}
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
-  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7531412193551761799
 GameObject:
   m_ObjectHideFlags: 0
@@ -20308,6 +20230,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!23 &8090727890514097566
@@ -20859,6 +20782,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &8418600393052451846
@@ -21138,76 +21062,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5985989435881885625}
   m_Mesh: {fileID: 5036112174820536179, guid: bd496c7ea345f59428acda67ea7a0fb4, type: 3}
---- !u!54 &8727803536117139384
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5985989435881885625}
-  serializedVersion: 4
-  m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!65 &8727803536117139385
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5985989435881885625}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.5038955, y: 0.024798205, z: 0.36863938}
-  m_Center: {x: 0, y: 0.012399103, z: 0.06581323}
---- !u!114 &8727803536117139386
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5985989435881885625}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4aac539e602aba840a2695e90720ee9b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  itemName: ID
-  icon: {fileID: 21300000, guid: 62fa39e9125518f4ba521596b19d4758, type: 3}
-  itemTag: 2
-  itemSize: 0
-  description: It's my School ID
-  tablePlacementPoints: 100
-  drawerPlacementPoints: 300
-  trashPoints: 250
-  flatUpAxis: 0
-  customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &8734223114762909874
 Transform:
   m_ObjectHideFlags: 0
@@ -21486,6 +21340,7 @@ MonoBehaviour:
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
   trashPoints: 250
+  autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &8909072844764552505
@@ -21717,7 +21572,6 @@ GameObject:
   - component: {fileID: 8913983580866796085}
   - component: {fileID: 9034077129901744810}
   - component: {fileID: 9034077129901744811}
-  - component: {fileID: 9034077129901744812}
   m_Layer: 0
   m_Name: Bed
   m_TagString: Untagged
@@ -21773,24 +21627,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.027999999, y: 0.04, z: 0.009}
   m_Center: {x: -0.000000007450581, y: 0.000000007450581, z: -0.005500002}
---- !u!114 &9034077129901744812
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9034077129901744808}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a163b5cdc5733504c8698b0e3442c1a3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  objectName: Bed
-  dragFollowSpeed: 12
-  enableDebugLogs: 1
-  magnetizeToGround: 1
-  groundMagnetForce: 40
-  maxFloorCheckDistance: 3
 --- !u!1 &9038649195987886068
 GameObject:
   m_ObjectHideFlags: 0
