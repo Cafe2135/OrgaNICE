@@ -12,6 +12,10 @@ public class StorageInteractionController : MonoBehaviour
     [SerializeField] private float interactRange = 4f;
     [SerializeField] private LayerMask storageLayer = ~0;
 
+    [Header("Gameplay Scripts to Pause in Storage View")]
+    [Tooltip("Drag your Player Camera Look and Movement scripts here so moving the mouse to drag doesn't shake the camera.")]
+    [SerializeField] private MonoBehaviour[] componentsToDisableInStorage;
+
     private SmallStorage activeDrawer;
     private CabinetStorage activeCabinet;
     private bool isInStorageView = false;
@@ -63,7 +67,11 @@ public class StorageInteractionController : MonoBehaviour
 
         if (isInStorageView)
         {
-            HandleDrawerCycling();
+            if (activeDrawer != null)
+            {
+                HandleDrawerCycling();
+            }
+
             UpdateCameraToAnchor();
             HandleStorageDragging();
         }
@@ -71,8 +79,6 @@ public class StorageInteractionController : MonoBehaviour
 
     private void HandleDrawerCycling()
     {
-        if (activeDrawer == null) return;
-
         StorageGroup group = activeDrawer.GetComponentInParent<StorageGroup>();
         if (group == null) return;
 
@@ -150,6 +156,8 @@ public class StorageInteractionController : MonoBehaviour
         isInStorageView = true;
         IsInStorageMode = true;
 
+        SetGameplayComponentsEnabled(false);
+
         originalCamPos = playerCamera.transform.position;
         originalCamRot = playerCamera.transform.rotation;
 
@@ -171,6 +179,8 @@ public class StorageInteractionController : MonoBehaviour
         justExitedThisFrame = true;
         JustExitedStorage = true;
 
+        SetGameplayComponentsEnabled(true);
+
         playerCamera.transform.position = originalCamPos;
         playerCamera.transform.rotation = originalCamRot;
 
@@ -180,6 +190,19 @@ public class StorageInteractionController : MonoBehaviour
         UpdateInventoryVisuals(false);
         activeDrawer = null;
         activeCabinet = null;
+    }
+
+    private void SetGameplayComponentsEnabled(bool enabledState)
+    {
+        if (componentsToDisableInStorage == null) return;
+
+        foreach (var comp in componentsToDisableInStorage)
+        {
+            if (comp != null)
+            {
+                comp.enabled = enabledState;
+            }
+        }
     }
 
     private void UpdateCameraToAnchor()
@@ -192,10 +215,6 @@ public class StorageInteractionController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Determines whether an item is allowed in the currently open storage furniture.
-    /// Drawers/shelves accept only Small Standard items; Clothes Cabinets accept only Unfolded Clothes.
-    /// </summary>
     private bool CanPlaceInCurrentStorage(InteractableItem item)
     {
         if (item == null) return false;
@@ -270,7 +289,8 @@ public class StorageInteractionController : MonoBehaviour
         // 2. WHILE DRAGGING
         if (draggedItem != null)
         {
-            if (Input.GetKeyDown(KeyCode.R))
+            // Allow R rotation only in Drawer/Shelf mode (disabled in Cabinet mode)
+            if (activeDrawer != null && Input.GetKeyDown(KeyCode.R))
             {
                 currentDragYRotation += 90f;
                 if (currentDragYRotation >= 360f) currentDragYRotation -= 360f;
@@ -279,33 +299,60 @@ public class StorageInteractionController : MonoBehaviour
             Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
 
             Vector3 planeNormal = -anchor.forward;
-            Vector3 planePosition = anchor.position;
-
-            if (activeCabinet != null)
-            {
-                planeNormal = -activeCabinet.transform.forward;
-                if (activeCabinet.SnapSlots.Count > 0 && activeCabinet.SnapSlots[0] != null)
-                {
-                    planePosition = activeCabinet.SnapSlots[0].position;
-                }
-            }
-            else if (activeDrawer != null && activeDrawer.SnapSlots.Count > 0 && activeDrawer.SnapSlots[0] != null)
-            {
-                planePosition = activeDrawer.SnapSlots[0].position;
-            }
+            Vector3 planePosition = GetActiveSlotsCenter(anchor);
 
             Plane plane = new Plane(planeNormal, planePosition);
             if (plane.Raycast(ray, out float enter))
             {
                 Vector3 hitPoint = ray.GetPoint(enter);
-                draggedItem.transform.position = hitPoint;
 
-                Quaternion baseFlatRot = draggedItem.GetFlatBaseRotation(anchor);
-                draggedItem.transform.rotation = Quaternion.AngleAxis(currentDragYRotation, Vector3.up) * baseFlatRot;
+                if (activeCabinet != null)
+                {
+                    Vector3 flatOutward = Vector3.ProjectOnPlane(-anchor.forward, Vector3.up);
+                    if (flatOutward.sqrMagnitude < 0.001f) flatOutward = Vector3.forward;
+                    Quaternion hangReferenceRot = Quaternion.LookRotation(flatOutward.normalized, Vector3.up);
+
+                    draggedItem.ApplyHangTransform(hitPoint, hangReferenceRot, 0f);
+                }
+                else
+                {
+                    draggedItem.transform.position = hitPoint;
+                    Quaternion baseFlatRot = draggedItem.GetFlatBaseRotation(anchor);
+                    draggedItem.transform.rotation = Quaternion.AngleAxis(currentDragYRotation, Vector3.up) * baseFlatRot;
+                }
             }
 
             if (Input.GetMouseButtonUp(0)) EndDrag();
         }
+    }
+
+    private Vector3 GetActiveSlotsCenter(Transform anchor)
+    {
+        List<Transform> slots = null;
+        if (activeCabinet != null) slots = activeCabinet.SnapSlots;
+        else if (activeDrawer != null) slots = activeDrawer.SnapSlots;
+
+        if (slots != null && slots.Count > 0)
+        {
+            Vector3 sum = Vector3.zero;
+            int validCount = 0;
+
+            foreach (var slot in slots)
+            {
+                if (slot != null)
+                {
+                    sum += slot.position;
+                    validCount++;
+                }
+            }
+
+            if (validCount > 0)
+            {
+                return sum / validCount;
+            }
+        }
+
+        return anchor.position + anchor.forward * 1.2f;
     }
 
     private void StartDragFromInventory(int slotIndex, InteractableItem item)
@@ -330,7 +377,7 @@ public class StorageInteractionController : MonoBehaviour
     {
         currentDragSource = source;
         originSlotTransform = slot;
-        originDrawer = activeDrawer;
+        originDrawer = (source == DragSource.Drawer) ? activeDrawer : null;
         currentDragYRotation = 0f;
 
         if (source == DragSource.Drawer && activeDrawer != null) activeDrawer.RemoveItem(item);
@@ -352,16 +399,25 @@ public class StorageInteractionController : MonoBehaviour
         }
         else if (activeCabinet != null)
         {
-            targetSlot = activeCabinet.GetClosestFreeSlot(draggedItem.transform.position, maxSnapDistance);
+            Vector3 checkPoint = draggedItem.HangSnapPoint != null
+                ? draggedItem.HangSnapPoint.position
+                : draggedItem.transform.position;
+            targetSlot = activeCabinet.GetClosestFreeSlot(checkPoint, maxSnapDistance);
         }
 
         // 1. Place into Drawer or Cabinet Slot
         if (targetSlot != null)
         {
-            if (activeDrawer != null) activeDrawer.PlaceItemInSlot(draggedItem, targetSlot, currentDragYRotation);
-            else if (activeCabinet != null) activeCabinet.PlaceItemInSlot(draggedItem, targetSlot, currentDragYRotation);
-
-            ApplyFlatSlotPlacement(draggedItem, targetSlot, currentDragYRotation);
+            if (activeDrawer != null)
+            {
+                activeDrawer.PlaceItemInSlot(draggedItem, targetSlot, currentDragYRotation);
+                ApplyFlatSlotPlacement(draggedItem, targetSlot, currentDragYRotation);
+            }
+            else if (activeCabinet != null)
+            {
+                SetItemCollidersEnabled(draggedItem, true);
+                activeCabinet.PlaceItemInSlot(draggedItem, targetSlot, 0f);
+            }
 
             ClearDragState();
             UpdateInventoryVisuals(true);
@@ -403,8 +459,8 @@ public class StorageInteractionController : MonoBehaviour
         }
         else if (currentDragSource == DragSource.Cabinet && originSlotTransform != null && activeCabinet != null)
         {
-            activeCabinet.PlaceItemInSlot(draggedItem, originSlotTransform, currentDragYRotation);
-            ApplyFlatSlotPlacement(draggedItem, originSlotTransform, currentDragYRotation);
+            SetItemCollidersEnabled(draggedItem, true);
+            activeCabinet.PlaceItemInSlot(draggedItem, originSlotTransform, 0f);
         }
 
         ClearDragState();

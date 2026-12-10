@@ -1,50 +1,61 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class CabinetStorage : MonoBehaviour
 {
-    public enum RotationAxis { YAxis, XAxis, ZAxis }
-
-    [Header("Door References")]
+    [Header("Swinging Doors")]
     [SerializeField] private Transform leftDoor;
     [SerializeField] private Transform rightDoor;
+    [Tooltip("Local axis the doors hinge around. Use (0,1,0) for standard Unity orientation or (0,0,1) for -90° Blender imports.")]
+    [SerializeField] private Vector3 doorRotationAxis = new Vector3(0f, 1f, 0f);
+    [SerializeField] private float leftDoorOpenAngle = -105f;
+    [SerializeField] private float rightDoorOpenAngle = 105f;
+    [SerializeField] private float doorSwingSpeed = 6f;
 
-    [Header("Rotation Settings")]
-    [SerializeField] private RotationAxis rotationAxis = RotationAxis.YAxis;
-    [SerializeField] private float openAngleLeft = -100f;
-    [SerializeField] private float openAngleRight = 100f;
-    [SerializeField] private float doorSpeed = 5f;
-
-    [Header("Camera & Shelf Slots")]
+    [Header("Camera & Hanging Bar Slots")]
     [SerializeField] private Transform cameraAnchor;
     [SerializeField] private List<Transform> snapSlots = new List<Transform>();
 
-    [Header("Scoring System Reference")]
-    [SerializeField] private ScoreDisplay scoreDisplay;
+    [Header("Visibility While Closed")]
+    [Tooltip("Temporarily hides hung clothes while cabinet doors are shut so oversized models don't poke through.")]
+    [SerializeField] private bool hideStoredClothesWhenClosed = true;
 
-    private readonly Dictionary<Transform, InteractableItem> slotOccupants = new Dictionary<Transform, InteractableItem>();
+    [Header("Optional Scoring Reference")]
+    [SerializeField] private ScoreDisplay scoreDisplay;
+    [SerializeField] private bool awardScoreOnPlace = true;
 
     private Quaternion leftClosedRot;
     private Quaternion leftOpenRot;
     private Quaternion rightClosedRot;
     private Quaternion rightOpenRot;
+    private bool isOpen = false;
 
-    private Coroutine doorRoutine;
+    private readonly Dictionary<Transform, InteractableItem> slotOccupants = new Dictionary<Transform, InteractableItem>();
 
     public Transform CameraAnchor => cameraAnchor;
     public List<Transform> SnapSlots => snapSlots;
-    public bool IsOpen { get; private set; } = false;
+    public bool IsOpen => isOpen;
 
     void Awake()
     {
-        if (scoreDisplay == null) scoreDisplay = FindFirstObjectByType<ScoreDisplay>();
+        if (scoreDisplay == null)
+        {
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+        }
 
-        // Save initial closed rotations
-        if (leftDoor != null) leftClosedRot = leftDoor.localRotation;
-        if (rightDoor != null) rightClosedRot = rightDoor.localRotation;
+        Vector3 axis = doorRotationAxis.sqrMagnitude > 0.001f ? doorRotationAxis.normalized : Vector3.up;
 
-        RecalculateTargetRotations();
+        if (leftDoor != null)
+        {
+            leftClosedRot = leftDoor.localRotation;
+            leftOpenRot = leftClosedRot * Quaternion.AngleAxis(leftDoorOpenAngle, axis);
+        }
+
+        if (rightDoor != null)
+        {
+            rightClosedRot = rightDoor.localRotation;
+            rightOpenRot = rightClosedRot * Quaternion.AngleAxis(rightDoorOpenAngle, axis);
+        }
 
         foreach (var slot in snapSlots)
         {
@@ -57,79 +68,36 @@ public class CabinetStorage : MonoBehaviour
 
     void Update()
     {
-        if (IsOpen && doorRoutine == null)
+        if (leftDoor != null)
         {
-            RecalculateTargetRotations();
-
-            if (leftDoor != null) leftDoor.localRotation = leftOpenRot;
-            if (rightDoor != null) rightDoor.localRotation = rightOpenRot;
+            Quaternion targetLeft = isOpen ? leftOpenRot : leftClosedRot;
+            leftDoor.localRotation = Quaternion.Slerp(leftDoor.localRotation, targetLeft, Time.deltaTime * doorSwingSpeed);
         }
-    }
 
-    private void RecalculateTargetRotations()
-    {
-        if (leftDoor != null) leftOpenRot = leftClosedRot * GetAxisRotation(openAngleLeft);
-        if (rightDoor != null) rightOpenRot = rightClosedRot * GetAxisRotation(openAngleRight);
-    }
-
-    private Quaternion GetAxisRotation(float angle)
-    {
-        switch (rotationAxis)
+        if (rightDoor != null)
         {
-            case RotationAxis.XAxis: return Quaternion.Euler(angle, 0f, 0f);
-            case RotationAxis.ZAxis: return Quaternion.Euler(0f, 0f, angle);
-            case RotationAxis.YAxis:
-            default: return Quaternion.Euler(0f, angle, 0f);
+            Quaternion targetRight = isOpen ? rightOpenRot : rightClosedRot;
+            rightDoor.localRotation = Quaternion.Slerp(rightDoor.localRotation, targetRight, Time.deltaTime * doorSwingSpeed);
         }
     }
 
     public void OpenCabinet()
     {
-        if (IsOpen) return;
-        IsOpen = true;
-        RecalculateTargetRotations();
-        AnimateDoors(leftOpenRot, rightOpenRot);
+        isOpen = true;
+        if (hideStoredClothesWhenClosed)
+        {
+            SetStoredItemsVisible(true);
+        }
     }
 
     public void CloseCabinet()
     {
-        if (!IsOpen) return;
-        IsOpen = false;
-        AnimateDoors(leftClosedRot, rightClosedRot);
-    }
-
-    private void AnimateDoors(Quaternion targetLeft, Quaternion targetRight)
-    {
-        if (doorRoutine != null) StopCoroutine(doorRoutine);
-        doorRoutine = StartCoroutine(SlerpDoorRoutine(targetLeft, targetRight));
-    }
-
-    private IEnumerator SlerpDoorRoutine(Quaternion targetLeft, Quaternion targetRight)
-    {
-        Quaternion startLeft = leftDoor != null ? leftDoor.localRotation : Quaternion.identity;
-        Quaternion startRight = rightDoor != null ? rightDoor.localRotation : Quaternion.identity;
-
-        float t = 0f;
-        while (t < 1f)
+        isOpen = false;
+        if (hideStoredClothesWhenClosed)
         {
-            t += Time.deltaTime * doorSpeed;
-
-            if (leftDoor != null)
-                leftDoor.localRotation = Quaternion.Slerp(startLeft, targetLeft, t);
-
-            if (rightDoor != null)
-                rightDoor.localRotation = Quaternion.Slerp(startRight, targetRight, t);
-
-            yield return null;
+            SetStoredItemsVisible(false);
         }
-
-        if (leftDoor != null) leftDoor.localRotation = targetLeft;
-        if (rightDoor != null) rightDoor.localRotation = targetRight;
-
-        doorRoutine = null;
     }
-
-    // --- Slot & Drag-and-Drop Management with Scoring ---
 
     public Transform GetClosestFreeSlot(Vector3 worldPoint, float maxDistance = 1.2f)
     {
@@ -138,7 +106,8 @@ public class CabinetStorage : MonoBehaviour
 
         foreach (var slot in snapSlots)
         {
-            if (slot == null || slotOccupants[slot] != null) continue;
+            if (slot == null) continue;
+            if (slotOccupants.TryGetValue(slot, out InteractableItem occupant) && occupant != null) continue;
 
             float dist = Vector3.Distance(worldPoint, slot.position);
             if (dist < minDistance)
@@ -151,32 +120,45 @@ public class CabinetStorage : MonoBehaviour
         return bestSlot;
     }
 
-    public bool PlaceItemInSlot(InteractableItem item, Transform targetSlot, float currentYRotation)
+    public bool PlaceItemInSlot(InteractableItem item, Transform targetSlot, float yRotation = 0f)
     {
-        if (item == null || item.Size != ItemSize.Small) return false;
-        if (!snapSlots.Contains(targetSlot) || slotOccupants[targetSlot] != null) return false;
+        if (item == null || targetSlot == null || !snapSlots.Contains(targetSlot)) return false;
 
         slotOccupants[targetSlot] = item;
         item.LockInStorage();
 
         item.gameObject.SetActive(true);
         item.transform.SetParent(targetSlot);
-        item.transform.position = targetSlot.position;
+        item.ApplyHangTransform(targetSlot.position, targetSlot.rotation, yRotation);
 
-        Quaternion baseFlatRot = item.GetFlatBaseRotation(targetSlot);
-        item.transform.rotation = Quaternion.AngleAxis(currentYRotation, targetSlot.up) * baseFlatRot;
+        SetItemVisible(item, isOpen || !hideStoredClothesWhenClosed);
 
-        if (item.TryGetComponent(out Collider col)) col.enabled = true;
-
-        // --- SCORE & OBJECTIVE CALCULATION ---
-        ApplyScoreDelta(item, isPlacing: true);
+        ApplyScore(item, isPlacing: true);
         UpdateGlobalObjectiveProgress();
-
         return true;
+    }
+
+    public void RemoveItem(InteractableItem item)
+    {
+        if (item == null) return;
+
+        Transform slot = GetSlotOfItem(item);
+        if (slot != null)
+        {
+            slotOccupants[slot] = null;
+            ApplyScore(item, isPlacing: false);
+        }
+
+        SetItemVisible(item, true);
+        item.transform.SetParent(null);
+        item.UnlockFromStorage();
+        UpdateGlobalObjectiveProgress();
     }
 
     public Transform GetSlotOfItem(InteractableItem item)
     {
+        if (item == null) return null;
+
         foreach (var pair in slotOccupants)
         {
             if (pair.Value == item) return pair.Key;
@@ -184,48 +166,56 @@ public class CabinetStorage : MonoBehaviour
         return null;
     }
 
-    public void RemoveItem(InteractableItem item)
+    private void SetStoredItemsVisible(bool visible)
     {
-        Transform slot = GetSlotOfItem(item);
-        if (slot != null) slotOccupants[slot] = null;
-        if (item != null)
+        foreach (var pair in slotOccupants)
         {
-            // --- SCORE & OBJECTIVE REVERSAL ---
-            ApplyScoreDelta(item, isPlacing: false);
-
-            item.transform.SetParent(null);
-            item.UnlockFromStorage();
-
-            UpdateGlobalObjectiveProgress();
+            if (pair.Value != null)
+            {
+                SetItemVisible(pair.Value, visible);
+            }
         }
     }
 
-    private void ApplyScoreDelta(InteractableItem item, bool isPlacing)
+    private void SetItemVisible(InteractableItem item, bool visible)
     {
-        if (scoreDisplay == null || item == null) return;
+        if (item == null) return;
 
-        int points = item.DrawerPlacementPoints;
-        int scoreDelta = 0;
-
-        switch (item.Tag)
+        // Toggle Renderers & Colliders instead of SetActive(false) so LevelObjectiveManager still counts stored clothes
+        foreach (var rend in item.GetComponentsInChildren<Renderer>())
         {
-            case ItemTag.Needed:
-                // Small needed items in cabinets give positive points
-                scoreDelta = isPlacing ? points : -points;
-                break;
-
-            case ItemTag.Trash:
-                // Trash items in cabinets deduct points
-                scoreDelta = isPlacing ? -points : points;
-                break;
-
-            case ItemTag.Neutral:
-                break;
+            if (rend != null) rend.enabled = visible;
         }
 
-        if (scoreDelta != 0)
+        foreach (var col in item.GetComponentsInChildren<Collider>())
         {
-            scoreDisplay.AddScore(scoreDelta);
+            if (col != null) col.enabled = visible;
+        }
+    }
+
+    private void ApplyScore(InteractableItem item, bool isPlacing)
+    {
+        if (!awardScoreOnPlace || item == null) return;
+
+        if (scoreDisplay == null)
+        {
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+            if (scoreDisplay == null) return;
+        }
+
+        int delta = 0;
+        if (item.IsUnfoldedClothes || item.Tag == ItemTag.Needed)
+        {
+            delta = isPlacing ? item.CabinetPlacementPoints : -item.CabinetPlacementPoints;
+        }
+        else if (item.Tag == ItemTag.Trash)
+        {
+            delta = isPlacing ? -item.TrashPoints : item.TrashPoints;
+        }
+
+        if (delta != 0)
+        {
+            scoreDisplay.AddScore(delta);
         }
     }
 
@@ -234,39 +224,25 @@ public class CabinetStorage : MonoBehaviour
         if (LevelObjectiveManager.Instance == null) return;
 
         int totalCorrectlyPlaced = 0;
-
-        // 1. Count items in PlacementZones (Table surfaces & sliding drawers)
         PlacementZone[] allZones = FindObjectsByType<PlacementZone>(FindObjectsSortMode.None);
-        foreach (var zone in allZones)
-        {
-            // Reflection check or direct zone iteration
-            var zoneField = typeof(PlacementZone).GetField("itemsInZone", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (zoneField != null)
-            {
-                var items = zoneField.GetValue(zone) as List<InteractableItem>;
-                if (items != null)
-                {
-                    foreach (var item in items)
-                    {
-                        if (item != null && item.gameObject.activeInHierarchy && item.Tag == ItemTag.Needed && zone.IsItemInCorrectZone(item))
-                        {
-                            totalCorrectlyPlaced++;
-                        }
-                    }
-                }
-            }
-        }
+        InteractableItem[] allItems = FindObjectsByType<InteractableItem>(FindObjectsSortMode.None);
 
-        // 2. Count small needed items stored in CabinetStorage slots
-        CabinetStorage[] allCabinets = FindObjectsByType<CabinetStorage>(FindObjectsSortMode.None);
-        foreach (var cabinet in allCabinets)
+        foreach (var item in allItems)
         {
-            foreach (var pair in cabinet.slotOccupants)
+            if (item == null || !item.gameObject.activeInHierarchy || item.Tag != ItemTag.Needed) continue;
+
+            if (item.IsInStorage)
             {
-                InteractableItem item = pair.Value;
-                if (item != null && item.gameObject.activeInHierarchy && item.Tag == ItemTag.Needed && item.Size == ItemSize.Small && item.IsInStorage)
+                totalCorrectlyPlaced++;
+                continue;
+            }
+
+            foreach (var zone in allZones)
+            {
+                if (zone != null && zone.IsItemInCorrectZone(item))
                 {
                     totalCorrectlyPlaced++;
+                    break;
                 }
             }
         }

@@ -21,6 +21,7 @@ public class InteractableItem : MonoBehaviour
     [Header("Scoring Points")]
     [SerializeField] private int tablePlacementPoints = 100;
     [SerializeField] private int drawerPlacementPoints = 300;
+    [SerializeField] private int cabinetPlacementPoints = 300;
     [SerializeField] private int donationPoints = 250;
     [SerializeField] private int trashPoints = 250;
 
@@ -29,6 +30,12 @@ public class InteractableItem : MonoBehaviour
     [SerializeField] private bool autoDetectFlatAxis = true;
     [SerializeField] private UpAxis flatUpAxis = UpAxis.PositiveY;
     [SerializeField] private Vector3 customRotationOffset = Vector3.zero;
+
+    [Header("Cabinet Collar Hanging")]
+    [Tooltip("Empty child Transform placed at the collar hole where the clothes hang onto the cabinet bar.")]
+    [SerializeField] private Transform hangSnapPoint;
+    [Tooltip("Optional rotation tweak if the clothing model faces sideways when hung.")]
+    [SerializeField] private Vector3 hangRotationOffset = Vector3.zero;
 
     public string ItemName => itemName;
     public Sprite Icon => icon;
@@ -40,10 +47,12 @@ public class InteractableItem : MonoBehaviour
 
     public int TablePlacementPoints => tablePlacementPoints;
     public int DrawerPlacementPoints => drawerPlacementPoints;
+    public int CabinetPlacementPoints => cabinetPlacementPoints;
     public int DonationPoints => donationPoints;
     public int TrashPoints => trashPoints;
 
-    // Quick category helpers for Storage, DonationBin, and TrashBin
+    public Transform HangSnapPoint => hangSnapPoint;
+
     public bool IsStandardItem => itemCategory == ItemCategory.Standard;
     public bool IsClothes => itemCategory == ItemCategory.FoldedClothes || itemCategory == ItemCategory.UnfoldedClothes;
     public bool IsFoldedClothes => itemCategory == ItemCategory.FoldedClothes;
@@ -111,6 +120,31 @@ public class InteractableItem : MonoBehaviour
         Quaternion alignment = Quaternion.FromToRotation(localUpVector, Vector3.up);
 
         return uprightReferenceRot * alignment * Quaternion.Euler(customRotationOffset);
+    }
+
+    /// <summary>
+    /// Aligns the clothing item so its HangSnapPoint (collar hole) matches the target position and orientation.
+    /// </summary>
+    public void ApplyHangTransform(Vector3 targetWorldPosition, Quaternion targetReferenceRotation, float yRotation)
+    {
+        Quaternion desiredHangRot = Quaternion.AngleAxis(yRotation, Vector3.up)
+                                    * targetReferenceRotation
+                                    * Quaternion.Euler(hangRotationOffset);
+
+        if (hangSnapPoint != null)
+        {
+            // Rotate the root so hangSnapPoint's world rotation matches desiredHangRot
+            transform.rotation = desiredHangRot * Quaternion.Inverse(hangSnapPoint.localRotation);
+
+            // Shift the root so hangSnapPoint's world position sits dead-on targetWorldPosition
+            Vector3 collarOffset = targetWorldPosition - hangSnapPoint.position;
+            transform.position += collarOffset;
+        }
+        else
+        {
+            transform.rotation = desiredHangRot;
+            transform.position = targetWorldPosition;
+        }
     }
 
     private Vector3 GetRootLocalFlatUpAxis()
