@@ -2,19 +2,26 @@ using UnityEngine;
 
 public enum ItemTag { Trash, Neutral, Needed }
 public enum ItemSize { Small, Large }
+public enum ItemCategory { Standard, FoldedClothes, UnfoldedClothes }
+public enum DonationTag { None, Donation, NonDonation }
 public enum UpAxis { PositiveY, PositiveX, PositiveZ, NegativeY, NegativeX, NegativeZ }
 
 public class InteractableItem : MonoBehaviour
 {
     [SerializeField] private string itemName = "Item";
     [SerializeField] private Sprite icon;
+
+    [Header("Category & Tags")]
+    [SerializeField] private ItemCategory itemCategory = ItemCategory.Standard;
     [SerializeField] private ItemTag itemTag = ItemTag.Neutral;
+    [SerializeField] private DonationTag donationTag = DonationTag.None;
     [SerializeField] private ItemSize itemSize = ItemSize.Small;
     [SerializeField, TextArea] private string description = "An item.";
 
     [Header("Scoring Points")]
     [SerializeField] private int tablePlacementPoints = 100;
     [SerializeField] private int drawerPlacementPoints = 300;
+    [SerializeField] private int donationPoints = 250;
     [SerializeField] private int trashPoints = 250;
 
     [Header("Drawer Flat Snapping")]
@@ -25,12 +32,22 @@ public class InteractableItem : MonoBehaviour
 
     public string ItemName => itemName;
     public Sprite Icon => icon;
+    public ItemCategory Category => itemCategory;
     public ItemTag Tag => itemTag;
+    public DonationTag DonationStatus => donationTag;
     public ItemSize Size => itemSize;
     public string Description => description;
+
     public int TablePlacementPoints => tablePlacementPoints;
     public int DrawerPlacementPoints => drawerPlacementPoints;
+    public int DonationPoints => donationPoints;
     public int TrashPoints => trashPoints;
+
+    // Quick category helpers for Storage, DonationBin, and TrashBin
+    public bool IsStandardItem => itemCategory == ItemCategory.Standard;
+    public bool IsClothes => itemCategory == ItemCategory.FoldedClothes || itemCategory == ItemCategory.UnfoldedClothes;
+    public bool IsFoldedClothes => itemCategory == ItemCategory.FoldedClothes;
+    public bool IsUnfoldedClothes => itemCategory == ItemCategory.UnfoldedClothes;
 
     public bool IsInStorage { get; private set; } = false;
     public bool HasBeenDiscovered { get; private set; } = false;
@@ -75,8 +92,6 @@ public class InteractableItem : MonoBehaviour
 
     public Quaternion GetFlatBaseRotation(Transform referenceTransform)
     {
-        // Build a clean horizontal reference rotation (always aligned to world Vector3.up)
-        // so -90° Blender rotations on drawers or slots never tilt items sideways.
         Vector3 flatForward = Vector3.forward;
         if (referenceTransform != null)
         {
@@ -155,7 +170,6 @@ public class InteractableItem : MonoBehaviour
 
         if (!hasBounds) return Vector3.up;
 
-        // Shortest bounding dimension is the thickness axis perpendicular to the flat face
         Vector3 size = rootLocalBounds.size;
         if (size.x <= size.y && size.x <= size.z) return Vector3.right;
         if (size.z <= size.y && size.z <= size.x) return Vector3.forward;

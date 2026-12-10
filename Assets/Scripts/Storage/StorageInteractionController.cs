@@ -109,7 +109,6 @@ public class StorageInteractionController : MonoBehaviour
                 return;
             }
 
-            // Fallback: if player aimed at the dresser frame instead of a specific drawer, open the top drawer
             StorageGroup group = hit.collider.GetComponentInParent<StorageGroup>();
             if (group != null)
             {
@@ -193,6 +192,27 @@ public class StorageInteractionController : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Determines whether an item is allowed in the currently open storage furniture.
+    /// Drawers/shelves accept only Small Standard items; Clothes Cabinets accept only Unfolded Clothes.
+    /// </summary>
+    private bool CanPlaceInCurrentStorage(InteractableItem item)
+    {
+        if (item == null) return false;
+
+        if (activeDrawer != null)
+        {
+            return item.IsStandardItem && item.Size == ItemSize.Small;
+        }
+
+        if (activeCabinet != null)
+        {
+            return item.IsUnfoldedClothes;
+        }
+
+        return false;
+    }
+
     private void HandleStorageDragging()
     {
         Transform anchor = ActiveCameraAnchor;
@@ -207,7 +227,10 @@ public class StorageInteractionController : MonoBehaviour
                 var itemData = inventory.Items[clickedSlot];
                 if (itemData.sourceObject != null && itemData.sourceObject.TryGetComponent(out InteractableItem item))
                 {
-                    if (item.Size == ItemSize.Small) StartDragFromInventory(clickedSlot, item);
+                    if (CanPlaceInCurrentStorage(item))
+                    {
+                        StartDragFromInventory(clickedSlot, item);
+                    }
                 }
             }
             else
@@ -219,7 +242,7 @@ public class StorageInteractionController : MonoBehaviour
                 foreach (var hit in hits)
                 {
                     InteractableItem item = hit.collider.GetComponentInParent<InteractableItem>();
-                    if (item != null && item.Size == ItemSize.Small)
+                    if (item != null && CanPlaceInCurrentStorage(item))
                     {
                         if (activeDrawer != null)
                         {
@@ -481,14 +504,14 @@ public class StorageInteractionController : MonoBehaviour
             var itemData = inventory.Items[i];
             if (itemData.sourceObject != null && itemData.sourceObject.TryGetComponent(out InteractableItem item))
             {
-                bool isLarge = (item.Size == ItemSize.Large);
-                Color dimColor = (storageActive && isLarge) ? new Color(0.25f, 0.25f, 0.25f, 0.4f) : Color.white;
+                bool isCompatible = !storageActive || CanPlaceInCurrentStorage(item);
+                Color slotColor = isCompatible ? Color.white : new Color(0.15f, 0.15f, 0.15f, 0.35f);
 
                 foreach (var img in iconImages)
                 {
                     if (img.sprite == itemData.icon || img.gameObject.name.EndsWith((i + 1).ToString()))
                     {
-                        img.color = dimColor;
+                        img.color = slotColor;
                     }
                 }
             }

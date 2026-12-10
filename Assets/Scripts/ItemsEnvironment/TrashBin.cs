@@ -1,62 +1,154 @@
+using System.Collections.Generic;
 using UnityEngine;
 
+[RequireComponent(typeof(Collider))]
 public class TrashBin : MonoBehaviour
 {
+    [Header("Scoring")]
     [SerializeField] private ScoreDisplay scoreDisplay;
+    [Tooltip("Penalty applied when Needed items or Clothes are thrown in the trash. Uses item's Trash Points if enabled.")]
+    [SerializeField] private bool useItemTrashPointsForPenalty = true;
+    [SerializeField] private int fallbackPenaltyPoints = 250;
+    [SerializeField] private int neutralItemPoints = 0;
+
+    [Header("Disposal & Diagnostics")]
+    [SerializeField] private bool destroyOnDispose = false;
+    [SerializeField] private bool enableDebugLogs = true;
+
+    private readonly HashSet<InteractableItem> processedItems = new HashSet<InteractableItem>();
+
+    void Awake()
+    {
+        if (scoreDisplay == null)
+        {
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+        }
+
+        Collider col = GetComponent<Collider>();
+        if (col != null)
+        {
+            col.isTrigger = true;
+        }
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        TryProcessTrash(other);
+        TryTrashItem(other);
     }
 
-    private void TryProcessTrash(Collider other)
+    private void OnTriggerStay(Collider other)
     {
-        if (other.CompareTag("Player")) return;
+        TryTrashItem(other);
+    }
 
-        if (other.TryGetComponent(out InteractableItem item) && item.enabled)
+    private void TryTrashItem(Collider other)
+    {
+        InteractableItem item = other.GetComponentInParent<InteractableItem>();
+        if (item == null || processedItems.Contains(item)) return;
+        if (item.IsInStorage) return;
+
+        if (IsItemHeldByPlayer(item)) return;
+
+        processedItems.Add(item);
+        DisposeAndScoreItem(item);
+    }
+
+    private bool IsItemHeldByPlayer(InteractableItem item)
+    {
+        if (item.TryGetComponent(out Rigidbody rb) && rb.isKinematic)
         {
-            if (other.TryGetComponent(out Rigidbody rb))
+            return true;
+        }
+
+        if (item.GetComponentInParent<Camera>() != null || item.GetComponentInParent<CharacterController>() != null)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private void DisposeAndScoreItem(InteractableItem item)
+    {
+        item.DetachFromPlacementZone();
+
+        if (scoreDisplay == null)
+        {
+            scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+        }
+
+        int delta = 0;
+
+        // Clothes should never be thrown in the trash
+        if (item.IsClothes)
+        {
+            int penalty = useItemTrashPointsForPenalty ? item.TrashPoints : fallbackPenaltyPoints;
+            delta = -penalty;
+        }
+        else if (item.Tag == ItemTag.Trash)
+        {
+            delta = item.TrashPoints;
+        }
+        else if (item.Tag == ItemTag.Needed)
+        {
+            int penalty = useItemTrashPointsForPenalty ? item.TrashPoints : fallbackPenaltyPoints;
+            delta = -penalty;
+        }
+        else
+        {
+            delta = neutralItemPoints;
+        }
+
+        if (scoreDisplay != null && delta != 0)
+        {
+            scoreDisplay.AddScore(delta);
+        }
+
+        if (enableDebugLogs)
+        {
+            Debug.Log($"[TrashBin] Disposed '{item.ItemName}' (Category: {item.Category}, Tag: {item.Tag}) -> Score change: {delta}.");
+        }
+
+        if (destroyOnDispose)
+        {
+            Destroy(item.gameObject);
+        }
+        else
+        {
+            item.gameObject.SetActive(false);
+        }
+
+        UpdateGlobalObjectiveProgress();
+    }
+
+    private void UpdateGlobalObjectiveProgress()
+    {
+        if (LevelObjectiveManager.Instance == null) return;
+
+        int totalCorrectlyPlaced = 0;
+        PlacementZone[] allZones = FindObjectsByType<PlacementZone>(FindObjectsSortMode.None);
+        InteractableItem[] allItems = FindObjectsByType<InteractableItem>(FindObjectsSortMode.None);
+
+        foreach (var item in allItems)
+        {
+            if (item == null || !item.gameObject.activeInHierarchy || item.Tag != ItemTag.Needed) continue;
+
+            if (item.IsInStorage)
             {
-                PlayerInteraction playerInteraction = FindFirstObjectByType<PlayerInteraction>();
-                if (playerInteraction != null && playerInteraction.IsHolding && playerInteraction.HeldBody == rb)
+                totalCorrectlyPlaced++;
+                continue;
+            }
+
+            foreach (var zone in allZones)
+            {
+                if (zone != null && zone.IsItemInCorrectZone(item))
                 {
-                    return;
+                    totalCorrectlyPlaced++;
+                    break;
                 }
             }
-
-            item.enabled = false;
-
-            int pointChange = 0;
-            switch (item.Tag)
-            {
-                case ItemTag.Trash:
-                    pointChange = item.TrashPoints;
-                    // Notify Objective Manager on trash destruction
-                    if (LevelObjectiveManager.Instance != null)
-                    {
-                        LevelObjectiveManager.Instance.ReportTrashDestroyed();
-                    }
-                    break;
-                case ItemTag.Needed:
-                    pointChange = -item.TrashPoints;
-                    break;
-                case ItemTag.Neutral:
-                    pointChange = 0;
-                    break;
-            }
-
-            if (scoreDisplay != null && pointChange != 0)
-            {
-                scoreDisplay.AddScore(pointChange);
-            }
-
-            // Trigger objective updates after score changes
-            if (LevelObjectiveManager.Instance != null)
-            {
-                LevelObjectiveManager.Instance.EvaluateObjectives();
-            }
-
-            Destroy(other.gameObject);
         }
+
+        LevelObjectiveManager.Instance.ReportPlacementChange(totalCorrectlyPlaced);
     }
 }
