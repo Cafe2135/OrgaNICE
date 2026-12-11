@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class LevelObjectiveManager : MonoBehaviour
 {
@@ -9,6 +10,8 @@ public class LevelObjectiveManager : MonoBehaviour
     [SerializeField] private ScoreDisplay scoreDisplay;
 
     [Header("Level Configuration")]
+    [Tooltip("Leave at 0 to auto-detect from the scene name (Level1, Level2, Level3, Level4).")]
+    [SerializeField] private int levelNumber = 0;
     [SerializeField] private int totalTrashInLevel = 3;
     [SerializeField] private int totalNeededItemsInLevel = 4;
     [SerializeField] private int targetStar3Score = 1200;
@@ -29,7 +32,7 @@ public class LevelObjectiveManager : MonoBehaviour
     public bool Star3Earned { get; private set; }
 
     public event Action OnObjectivesUpdated;
-    public event Action<int> OnStarEarned; // Passes star index (1, 2, or 3)
+    public event Action<int> OnStarEarned;
 
     private void Awake()
     {
@@ -53,7 +56,6 @@ public class LevelObjectiveManager : MonoBehaviour
 
     private void Update()
     {
-        // Actively monitor score changes to trigger Star 3 instantly
         int currentScore = GetCurrentScore();
         if (currentScore != lastEvaluatedScore)
         {
@@ -106,6 +108,40 @@ public class LevelObjectiveManager : MonoBehaviour
         }
 
         OnObjectivesUpdated?.Invoke();
+    }
+
+    public int GetEarnedStarCount()
+    {
+        int stars = 0;
+        if (Star1Earned) stars++;
+        if (Star2Earned) stars++;
+        if (Star3Earned) stars++;
+        return stars;
+    }
+
+    public void SaveLevelProgress()
+    {
+        EvaluateObjectives();
+        int currentLevel = ResolveLevelNumber();
+        int earnedStars = GetEarnedStarCount();
+
+        LevelProgress.CompleteLevel(currentLevel, earnedStars);
+        Debug.Log($"[LevelObjectiveManager] Saved Level {currentLevel} with {earnedStars} star(s) and unlocked Level {currentLevel + 1}.");
+    }
+
+    private int ResolveLevelNumber()
+    {
+        if (levelNumber > 0) return levelNumber;
+
+        string sceneName = SceneManager.GetActiveScene().name;
+        for (int i = 1; i <= 4; i++)
+        {
+            if (sceneName.Contains(i.ToString()))
+            {
+                return i;
+            }
+        }
+        return 1;
     }
 
     private int GetCurrentScore()

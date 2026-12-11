@@ -794,6 +794,7 @@ MonoBehaviour:
   storageLayer:
     serializedVersion: 2
     m_Bits: 4294967295
+  componentsToDisableInStorage: []
 --- !u!114 &77547958
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1447,15 +1448,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Pencil
   icon: {fileID: 21300000, guid: 56dd100aa99fec944882db265b6dec85, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: It's a Pencil
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &257559100
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1648,15 +1655,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Neutral
   icon: {fileID: 21300000, guid: 6bcb5386080673343883e8ebc397df88, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 1
   description: Neutral-Large
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 0
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &284973510
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3314,15 +3327,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Trash
   icon: {fileID: 21300000, guid: 2db55ed62d3c7144dac15a105f6d64fd, type: 3}
+  itemCategory: 0
   itemTag: 0
+  donationTag: 0
   itemSize: 1
   description: Trash-Large
   tablePlacementPoints: 300
   drawerPlacementPoints: 0
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 300
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &568819842
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3399,15 +3418,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Phone
   icon: {fileID: 21300000, guid: 8e2e358d0297c974eac707f59895c799, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: It's my phone
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &568866821
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -3801,6 +3826,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scoreDisplay: {fileID: 0}
+  levelNumber: 2
   totalTrashInLevel: 2
   totalNeededItemsInLevel: 5
   targetStar3Score: 2000
@@ -3896,15 +3922,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Trash
   icon: {fileID: 21300000, guid: f528091fc2e602548bdc192a6f5689a8, type: 3}
+  itemCategory: 0
   itemTag: 0
+  donationTag: 0
   itemSize: 0
   description: Trash-Small
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 300
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!136 &755508201
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4058,15 +4090,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Neutral
   icon: {fileID: 21300000, guid: 7bab974e8ee71994495401275ee84de0, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: Neutral-Small
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 0
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!136 &758914956
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4473,15 +4511,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Pen
   icon: {fileID: 21300000, guid: 52e241cfb5907c34e807538895919065, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: It's a Pen
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &884870420
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -4852,15 +4896,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Eraser
   icon: {fileID: 21300000, guid: a51c5da3c484e7445b06e1896dca34d4, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: Eraser
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!4 &946052204
 Transform:
   m_ObjectHideFlags: 0
@@ -5573,15 +5623,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Needed
   icon: {fileID: 21300000, guid: b6967a4b16d0a3243aae25575f93fb76, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 1
   description: Needed-Large
   tablePlacementPoints: 300
   drawerPlacementPoints: 0
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 300
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &1048389142
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -5819,15 +5875,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Needed
   icon: {fileID: 21300000, guid: e054c26db98c89247852553600f8d18b, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: Needed-Small
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 300
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!136 &1077040654
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -6646,15 +6708,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Neutral
   icon: {fileID: 21300000, guid: 7bab974e8ee71994495401275ee84de0, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: Neutral-Small
   tablePlacementPoints: 0
   drawerPlacementPoints: 0
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 0
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!136 &1211114133
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -6853,15 +6921,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: ID
   icon: {fileID: 21300000, guid: 62fa39e9125518f4ba521596b19d4758, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: It's my ID
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &1244868328
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -7038,15 +7112,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Key
   icon: {fileID: 21300000, guid: 10faa7bfbe5da7048a4153bf18a40a70, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: It's my Keys
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &1262780761
 GameObject:
   m_ObjectHideFlags: 0
@@ -7506,6 +7586,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scoreDisplay: {fileID: 0}
+  useItemTrashPointsForPenalty: 1
+  fallbackPenaltyPoints: 250
+  neutralItemPoints: 0
+  destroyOnDispose: 0
+  enableDebugLogs: 1
 --- !u!136 &1363449632
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -7771,15 +7856,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Trash
   icon: {fileID: 21300000, guid: f528091fc2e602548bdc192a6f5689a8, type: 3}
+  itemCategory: 0
   itemTag: 0
+  donationTag: 0
   itemSize: 0
   description: Trash-Small
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 300
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 90}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!136 &1457575778
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10799,8 +10890,8 @@ MonoBehaviour:
   objectName: Ironing Board
   dragFollowSpeed: 12
   enableDebugLogs: 1
-  magnetizeToGround: 1
-  groundMagnetForce: 40
+  hoverHeight: 0.05
+  hoverSmoothSpeed: 15
   maxFloorCheckDistance: 3
 --- !u!54 &2129780108
 Rigidbody:
@@ -13547,7 +13638,7 @@ Transform:
   m_GameObject: {fileID: 5866141380274904837}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0.0001745224, z: -1, w: 0}
-  m_LocalPosition: {x: -0.0020553346, y: 0.012094492, z: -0.0010318893}
+  m_LocalPosition: {x: 0.0001, y: 0.012094492, z: -0.0010318893}
   m_LocalScale: {x: 0.8998419, y: 0.8998419, z: 0.899842}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -15266,15 +15357,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Crumpled Paper
   icon: {fileID: 21300000, guid: 686222448efbef444aa0714a11c22227, type: 3}
+  itemCategory: 0
   itemTag: 0
+  donationTag: 0
   itemSize: 0
   description: Crumpled Paper
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &4268739684255338463
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -16757,15 +16854,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Scribbles
   icon: {fileID: 21300000, guid: 39a34052cade8a84782a0d87beba2d07, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: 
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!1 &5174504941671755658
 GameObject:
   m_ObjectHideFlags: 0
@@ -18335,15 +18438,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Apple
   icon: {fileID: 21300000, guid: 9e8bd37159833714cb9f943319aad93b, type: 3}
+  itemCategory: 0
   itemTag: 0
+  donationTag: 0
   itemSize: 0
   description: Ew, It's probably been here for days
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!65 &6620861061536713461
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -19021,15 +19130,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Homework
   icon: {fileID: 21300000, guid: 6ba114b32a8c93b4a84a411c83622e49, type: 3}
+  itemCategory: 0
   itemTag: 2
+  donationTag: 0
   itemSize: 0
   description: It's my Homework
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &7032209947615397227
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -19641,15 +19756,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemName: Paperclip
   icon: {fileID: 21300000, guid: dc5a271ada796bc4b925a39b59ff4970, type: 3}
+  itemCategory: 0
   itemTag: 1
+  donationTag: 0
   itemSize: 0
   description: It's a Paperclip
   tablePlacementPoints: 100
   drawerPlacementPoints: 300
+  cabinetPlacementPoints: 300
+  donationPoints: 250
   trashPoints: 250
   autoDetectFlatAxis: 1
   flatUpAxis: 0
   customRotationOffset: {x: 0, y: 0, z: 0}
+  hangSnapPoint: {fileID: 0}
+  hangRotationOffset: {x: 0, y: 0, z: 0}
 --- !u!54 &7418935131510052232
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -21134,8 +21255,8 @@ MonoBehaviour:
   objectName: Plant
   dragFollowSpeed: 12
   enableDebugLogs: 1
-  magnetizeToGround: 1
-  groundMagnetForce: 40
+  hoverHeight: 0.05
+  hoverSmoothSpeed: 15
   maxFloorCheckDistance: 3
 --- !u!4 &8720542677807537233
 Transform:
@@ -21303,6 +21424,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   scoreDisplay: {fileID: 775950061}
+  useItemTrashPointsForPenalty: 1
+  fallbackPenaltyPoints: 250
+  neutralItemPoints: 0
+  destroyOnDispose: 0
+  enableDebugLogs: 1
 --- !u!33 &8804450600611286147
 MeshFilter:
   m_ObjectHideFlags: 0

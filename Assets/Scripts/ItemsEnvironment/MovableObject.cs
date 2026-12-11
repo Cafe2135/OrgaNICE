@@ -7,15 +7,18 @@ public class MovableObject : MonoBehaviour
     [SerializeField] private float dragFollowSpeed = 12f;
     [SerializeField] private bool enableDebugLogs = true;
 
-    [Header("Ground Magnetization")]
-    [SerializeField] private bool magnetizeToGround = true;
-    [SerializeField] private float groundMagnetForce = 40f;
+    [Header("Hover & Anti-Tip Settings")]
+    [Tooltip("How high (in meters) the object hovers above the floor while being moved.")]
+    [SerializeField] private float hoverHeight = 0.05f;
+    [Tooltip("How smoothly the object lifts to hover height and settles back onto the floor.")]
+    [SerializeField] private float hoverSmoothSpeed = 15f;
     [SerializeField] private float maxFloorCheckDistance = 3f;
 
     private Rigidbody rb;
     private float pivotToBottomOffset;
     private bool hasValidBounds;
-    private bool hasLandedOnFloor;
+    private float hoverKeepAliveTimer;
+    private bool externalDragActive;
 
     public string ObjectName => objectName;
     public float DragFollowSpeed => dragFollowSpeed;
@@ -24,18 +27,36 @@ public class MovableObject : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
+
+        rb.constraints = RigidbodyConstraints.FreezeRotation;
         rb.useGravity = true;
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
 
-        // Unity ignores non-convex MeshColliders on moving Rigidbodies.
-        // Force Convex = true on solid colliders so picked-up items can physically rest on top.
+        PhysicsMaterial frictionlessMat = new PhysicsMaterial("MovableObject_Frictionless")
+        {
+            dynamicFriction = 0f,
+            staticFriction = 0f,
+            bounciness = 0f,
+            frictionCombine = PhysicsMaterialCombine.Minimum,
+            bounceCombine = PhysicsMaterialCombine.Minimum
+        };
+
         MeshCollider[] meshColliders = GetComponentsInChildren<MeshCollider>();
         foreach (var meshCol in meshColliders)
         {
             if (meshCol != null && !meshCol.isTrigger && !meshCol.convex)
             {
                 meshCol.convex = true;
+            }
+        }
+
+        Collider[] allColliders = GetComponentsInChildren<Collider>();
+        foreach (var col in allColliders)
+        {
+            if (col != null && !col.isTrigger)
+            {
+                col.sharedMaterial = frictionlessMat;
             }
         }
 
@@ -49,47 +70,67 @@ public class MovableObject : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!magnetizeToGround || rb == null || rb.isKinematic) return;
+        if (rb == null || rb.isKinematic) return;
 
-        // Keep X/Z rotation frozen without touching the object's existing orientation
-        RigidbodyConstraints requiredConstraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
-        if ((rb.constraints & requiredConstraints) != requiredConstraints)
+        if ((rb.constraints & RigidbodyConstraints.FreezeRotation) != RigidbodyConstraints.FreezeRotation)
         {
-            rb.constraints |= requiredConstraints;
+            rb.constraints |= RigidbodyConstraints.FreezeRotation;
+        }
+        rb.angularVelocity = Vector3.zero;
+
+        float horizontalSpeedSq = new Vector2(rb.linearVelocity.x, rb.linearVelocity.z).sqrMagnitude;
+        if (externalDragActive || !rb.useGravity || horizontalSpeedSq > 0.02f)
+        {
+            hoverKeepAliveTimer = 0.15f;
+        }
+        else if (hoverKeepAliveTimer > 0f)
+        {
+            hoverKeepAliveTimer -= Time.fixedDeltaTime;
         }
 
-        // 1. Block upward velocity impulses so collisions with other movable objects never launch or lift it
-        Vector3 vel = rb.linearVelocity;
-        if (vel.y > 0f)
-        {
-            rb.linearVelocity = new Vector3(vel.x, 0f, vel.z);
-        }
+        bool shouldHover = hoverKeepAliveTimer > 0f;
 
-        // 2. Apply steady downward magnetic pull to keep it pressed against the floor
-        rb.AddForce(Vector3.down * groundMagnetForce, ForceMode.Acceleration);
-
-        // 3. Clamp height to the static floor underneath so other movable objects cannot lift it up
         if (hasValidBounds && TryGetStaticFloorY(out float floorY))
         {
-            float groundedPivotY = floorY + pivotToBottomOffset;
+            float targetPivotY = floorY + pivotToBottomOffset + (shouldHover ? hoverHeight : 0f);
+            float heightError = targetPivotY - rb.position.y;
+            float smoothVelY = Mathf.Abs(heightError) < 0.001f
+                ? 0f
+                : Mathf.Clamp(heightError * hoverSmoothSpeed, -3f, 3f);
 
-            if (!hasLandedOnFloor && transform.position.y <= groundedPivotY + 0.03f)
+            // Prevent any stray impulse from pushing the movable object above its target height
+            if (rb.position.y > targetPivotY + 0.01f && smoothVelY > 0f)
             {
-                hasLandedOnFloor = true;
+                smoothVelY = 0f;
             }
 
-            if (hasLandedOnFloor && transform.position.y > groundedPivotY + 0.005f)
-            {
-                Vector3 clampedPos = rb.position;
-                clampedPos.y = groundedPivotY;
-                rb.position = clampedPos;
-                rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-            }
+            rb.linearVelocity = new Vector3(rb.linearVelocity.x, smoothVelY, rb.linearVelocity.z);
         }
+    }
+
+    public void SetDragging(bool isDragging)
+    {
+        externalDragActive = isDragging;
+        if (isDragging)
+        {
+            hoverKeepAliveTimer = 0.15f;
+        }
+    }
+
+    public void LockRotationAndHover(bool active)
+    {
+        SetDragging(active);
+    }
+
+    public void SetDragPhysicsState(bool isDragging)
+    {
+        SetDragging(isDragging);
     }
 
     private void CalculatePivotToBottomOffset()
     {
+        Physics.SyncTransforms();
+
         Collider[] colliders = GetComponentsInChildren<Collider>();
         bool initialized = false;
         Bounds combinedBounds = default;
@@ -97,6 +138,9 @@ public class MovableObject : MonoBehaviour
         foreach (var col in colliders)
         {
             if (col == null || col.isTrigger) continue;
+
+            // Skip colliders belonging to child InteractableItems so stored items don't skew bounds
+            if (col.GetComponentInParent<InteractableItem>() != null) continue;
 
             if (!initialized)
             {
@@ -119,7 +163,7 @@ public class MovableObject : MonoBehaviour
     private bool TryGetStaticFloorY(out float floorY)
     {
         floorY = 0f;
-        Vector3 rayOrigin = transform.position + Vector3.up * 0.2f;
+        Vector3 rayOrigin = transform.position + Vector3.up * 0.25f;
         RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, maxFloorCheckDistance, ~0, QueryTriggerInteraction.Ignore);
 
         float highestStaticFloor = float.NegativeInfinity;
@@ -129,7 +173,6 @@ public class MovableObject : MonoBehaviour
         {
             if (hit.collider == null) continue;
 
-            // Ignore self, other movable objects, and interactable items so only static room floors count
             if (hit.collider.transform.IsChildOf(transform)) continue;
             if (hit.collider.GetComponentInParent<MovableObject>() != null) continue;
             if (hit.collider.GetComponentInParent<InteractableItem>() != null) continue;
@@ -150,10 +193,6 @@ public class MovableObject : MonoBehaviour
         return false;
     }
 
-    /// <summary>
-    /// At game start, ignores collisions with all items so items hidden underneath/behind
-    /// this movable object do not cause physics explosions or get pushed prematurely.
-    /// </summary>
     public void IgnoreAllItemCollisionsAtStart()
     {
         InteractableItem[] items = FindObjectsByType<InteractableItem>(FindObjectsSortMode.None);
@@ -174,12 +213,10 @@ public class MovableObject : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Enables or disables physics collision between this MovableObject and a specific InteractableItem.
-    /// </summary>
     public void SetCollisionIgnoredWithItem(InteractableItem item, bool ignore)
     {
         if (item == null) return;
+        if (!ignore && item.IsInStorage) return;
 
         Collider[] myColliders = GetComponentsInChildren<Collider>();
         Collider[] itemColliders = item.GetComponentsInChildren<Collider>();
@@ -201,13 +238,9 @@ public class MovableObject : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Call this once when the player picks up/discovers an item.
-    /// Restores solid collisions between that item and ALL MovableObjects in the scene.
-    /// </summary>
     public static void NotifyItemPickedUp(InteractableItem item)
     {
-        if (item == null) return;
+        if (item == null || item.IsInStorage) return;
 
         MovableObject[] allMovables = FindObjectsByType<MovableObject>(FindObjectsSortMode.None);
         foreach (var movable in allMovables)

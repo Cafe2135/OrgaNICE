@@ -79,7 +79,6 @@ public class TrashBin : MonoBehaviour
 
         int delta = 0;
 
-        // Clothes should never be thrown in the trash
         if (item.IsClothes)
         {
             int penalty = useItemTrashPointsForPenalty ? item.TrashPoints : fallbackPenaltyPoints;
@@ -88,6 +87,12 @@ public class TrashBin : MonoBehaviour
         else if (item.Tag == ItemTag.Trash)
         {
             delta = item.TrashPoints;
+
+            // Credit the trash cleanup minor objective
+            if (LevelObjectiveManager.Instance != null)
+            {
+                LevelObjectiveManager.Instance.ReportTrashDestroyed();
+            }
         }
         else if (item.Tag == ItemTag.Needed)
         {

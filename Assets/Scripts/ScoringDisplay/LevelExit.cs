@@ -29,6 +29,11 @@ public class LevelExit : MonoBehaviour
         {
             if (hit.collider.gameObject == gameObject || hit.collider.transform.IsChildOf(transform))
             {
+                if (LevelObjectiveManager.Instance != null)
+                {
+                    LevelObjectiveManager.Instance.SaveLevelProgress();
+                }
+
                 if (LevelEvaluationUI.Instance != null)
                 {
                     LevelEvaluationUI.Instance.ShowEvaluation();

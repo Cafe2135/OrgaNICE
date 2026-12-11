@@ -73,6 +73,7 @@ public class InteractableItem : MonoBehaviour
 
     public void RestoreHeavyObjectCollisions()
     {
+        if (IsInStorage) return;
         SetHeavyObjectCollisionsIgnored(false);
     }
 
@@ -122,9 +123,6 @@ public class InteractableItem : MonoBehaviour
         return uprightReferenceRot * alignment * Quaternion.Euler(customRotationOffset);
     }
 
-    /// <summary>
-    /// Aligns the clothing item so its HangSnapPoint (collar hole) matches the target position and orientation.
-    /// </summary>
     public void ApplyHangTransform(Vector3 targetWorldPosition, Quaternion targetReferenceRotation, float yRotation)
     {
         Quaternion desiredHangRot = Quaternion.AngleAxis(yRotation, Vector3.up)
@@ -133,10 +131,7 @@ public class InteractableItem : MonoBehaviour
 
         if (hangSnapPoint != null)
         {
-            // Rotate the root so hangSnapPoint's world rotation matches desiredHangRot
             transform.rotation = desiredHangRot * Quaternion.Inverse(hangSnapPoint.localRotation);
-
-            // Shift the root so hangSnapPoint's world position sits dead-on targetWorldPosition
             Vector3 collarOffset = targetWorldPosition - hangSnapPoint.position;
             transform.position += collarOffset;
         }
@@ -228,6 +223,8 @@ public class InteractableItem : MonoBehaviour
     {
         DetachFromPlacementZone();
         IsInStorage = true;
+        IgnoreHeavyObjectCollisions();
+
         if (TryGetComponent(out Rigidbody rb))
         {
             rb.isKinematic = true;
@@ -252,8 +249,8 @@ public class InteractableItem : MonoBehaviour
 
         DetachFromPlacementZone();
         MarkDiscovered();
-        RestoreHeavyObjectCollisions();
         UnlockFromStorage();
+        RestoreHeavyObjectCollisions();
 
         if (inventory.AddItem(itemName, description, icon, itemTag, gameObject))
         {
