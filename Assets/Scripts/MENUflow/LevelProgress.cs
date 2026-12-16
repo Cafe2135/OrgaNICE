@@ -16,10 +16,6 @@ public static class LevelProgress
         return Mathf.Clamp(PlayerPrefs.GetInt(StarsKeyPrefix + levelNumber, 0), 0, 3);
     }
 
-    /// <summary>
-    /// Call this when the player finishes a level (e.g., walking out the Exit Door).
-    /// Saves their best star count and unlocks the next level.
-    /// </summary>
     public static void CompleteLevel(int levelNumber, int starsEarned)
     {
         int clampedStars = Mathf.Clamp(starsEarned, 0, 3);
@@ -30,7 +26,6 @@ public static class LevelProgress
             PlayerPrefs.SetInt(StarsKeyPrefix + levelNumber, clampedStars);
         }
 
-        // Unlock the next level (up to Level 4)
         int nextLevel = levelNumber + 1;
         if (nextLevel <= 4)
         {

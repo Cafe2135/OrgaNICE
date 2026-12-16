@@ -181,7 +181,6 @@ public class CabinetStorage : MonoBehaviour
     {
         if (item == null) return;
 
-        // Toggle Renderers & Colliders instead of SetActive(false) so LevelObjectiveManager still counts stored clothes
         foreach (var rend in item.GetComponentsInChildren<Renderer>())
         {
             if (rend != null) rend.enabled = visible;

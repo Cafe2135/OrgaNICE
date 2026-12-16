@@ -98,7 +98,6 @@ public class MovableObject : MonoBehaviour
                 ? 0f
                 : Mathf.Clamp(heightError * hoverSmoothSpeed, -3f, 3f);
 
-            // Prevent any stray impulse from pushing the movable object above its target height
             if (rb.position.y > targetPivotY + 0.01f && smoothVelY > 0f)
             {
                 smoothVelY = 0f;
@@ -139,7 +138,6 @@ public class MovableObject : MonoBehaviour
         {
             if (col == null || col.isTrigger) continue;
 
-            // Skip colliders belonging to child InteractableItems so stored items don't skew bounds
             if (col.GetComponentInParent<InteractableItem>() != null) continue;
 
             if (!initialized)

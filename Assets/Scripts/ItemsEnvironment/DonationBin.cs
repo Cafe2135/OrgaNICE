@@ -54,10 +54,8 @@ public class DonationBin : MonoBehaviour
         if (item == null || processedItems.Contains(item)) return;
         if (item.IsInStorage) return;
 
-        // Ignore non-clothing items so they physically plop inside the bin without disappearing
         if (!item.IsClothes) return;
 
-        // Wait until the player actually drops/releases the item
         if (IsItemHeldByPlayer(item)) return;
 
         processedItems.Add(item);

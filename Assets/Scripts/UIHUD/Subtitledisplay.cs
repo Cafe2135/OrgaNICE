@@ -25,7 +25,6 @@ public class SubtitleDisplay : MonoBehaviour
             rect.sizeDelta = new Vector2(width, 60f);
         }
 
-        // Use existing TMP_Text or create only if missing
         label = GetComponent<TMP_Text>();
         if (label == null)
         {
@@ -54,8 +53,6 @@ public class SubtitleDisplay : MonoBehaviour
             inventory.OnItemPickedUp -= ShowTimed;
         }
     }
-
-    // Displays text for a temporary duration (e.g. quick pickup notification)
     public void ShowTimed(string text)
     {
         if (label == null) return;
@@ -68,7 +65,6 @@ public class SubtitleDisplay : MonoBehaviour
         hideRoutine = StartCoroutine(HideAfterDelay());
     }
 
-    // Displays persistent text while holding/inspecting an item
     public void ShowPersistent(string text)
     {
         if (hideRoutine != null)

@@ -35,7 +35,6 @@ public class PlayerInteraction : MonoBehaviour
     {
         UpdateCameraLockState();
 
-        // Block player interaction when paused, evaluating, in storage, OR in checklist mode
         if (PauseMenu.IsPaused || LevelEvaluationUI.IsEvaluating || StorageInteractionController.IsInStorageMode || StorageInteractionController.JustExitedStorage || ChecklistUI.IsChecklistOpen) return;
 
         if (isInspecting && heldBody == null)
@@ -137,7 +136,6 @@ public class PlayerInteraction : MonoBehaviour
                 return;
             }
 
-            // Mark item as discovered for checklist tracking
             item.MarkDiscovered();
 
             if (subtitleDisplay == null) subtitleDisplay = FindFirstObjectByType<SubtitleDisplay>();

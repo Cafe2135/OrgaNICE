@@ -49,7 +49,6 @@ public class MainMenu : MonoBehaviour
         RefreshLevelSlots();
     }
 
-    // Alias kept so any existing Play button wired to ShowPlayPanel() works without re-binding
     public void ShowPlayPanel()
     {
         ShowLevelSelectPanel();

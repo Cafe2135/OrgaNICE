@@ -47,7 +47,6 @@ public class PlayerController : MonoBehaviour
 
     private void HandleLook()
     {
-        // Freeze camera look when game is paused OR when player is rotating an inspected item
         if (PauseMenu.IsPaused || PlayerInteraction.LockCameraLook) return;
 
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;

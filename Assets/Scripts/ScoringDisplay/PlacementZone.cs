@@ -10,6 +10,14 @@ public class PlacementZone : MonoBehaviour
     [SerializeField] private bool requireMatchingTag = true;
     [SerializeField] private ItemTag requiredTag = ItemTag.Needed;
 
+    [Header("Movable Zone Protection")]
+    [Tooltip("Prevents outside objects from attaching while this tray/container is being held or moving.")]
+    [SerializeField] private bool blockCaptureWhileZoneMoves = true;
+    [SerializeField] private float maxZoneSpeed = 0.05f;
+    [SerializeField] private float maxItemSpeed = 0.25f;
+    [Tooltip("Seconds an item must rest calmly inside the zone before snapping (prevents brush-by captures).")]
+    [SerializeField] private float settleDelay = 0.15f;
+
     [Header("Surface Snap Alignment")]
     [SerializeField] private bool snapToSurfaceHeight = true;
     [SerializeField] private float surfaceYOffset = 0.005f;
@@ -22,12 +30,23 @@ public class PlacementZone : MonoBehaviour
     [SerializeField] private bool enableDebugLogs = true;
 
     private readonly List<InteractableItem> placedItems = new List<InteractableItem>();
+    private readonly Dictionary<InteractableItem, float> candidateTimers = new Dictionary<InteractableItem, float>();
+    private Rigidbody zoneRigidbody;
+    private bool zoneIsMovableObject;
 
     void Awake()
     {
         if (scoreDisplay == null)
         {
             scoreDisplay = FindFirstObjectByType<ScoreDisplay>(FindObjectsInactive.Include);
+        }
+
+        zoneRigidbody = GetComponentInParent<Rigidbody>();
+        if (zoneRigidbody != null)
+        {
+            zoneIsMovableObject =
+                zoneRigidbody.GetComponent<InteractableItem>() != null ||
+                zoneRigidbody.GetComponent<MovableObject>() != null;
         }
 
         Collider col = GetComponent<Collider>();
@@ -66,18 +85,21 @@ public class PlacementZone : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         InteractableItem item = other.GetComponentInParent<InteractableItem>();
-        if (item != null && placedItems.Contains(item))
+        if (item == null) return;
+
+        candidateTimers.Remove(item);
+
+        if (placedItems.Contains(item))
         {
             ReleaseItem(item);
         }
     }
 
-    /// <summary>
-    /// Cleanly removes an item from this PlacementZone, deducts points, and unparents it.
-    /// </summary>
     public void ReleaseItem(InteractableItem item)
     {
         if (item == null) return;
+
+        candidateTimers.Remove(item);
 
         int index = placedItems.IndexOf(item);
         if (index != -1)
@@ -97,6 +119,8 @@ public class PlacementZone : MonoBehaviour
 
         if (item != null)
         {
+            candidateTimers.Remove(item);
+
             if (item.transform.parent == transform)
             {
                 item.transform.SetParent(null);
@@ -128,8 +152,17 @@ public class PlacementZone : MonoBehaviour
         if (item == null) return;
         if (placedItems.Contains(item)) return;
 
+        if (blockCaptureWhileZoneMoves && IsZoneHeldOrMoving())
+        {
+            candidateTimers.Remove(item);
+            if (logRejection)
+                Debug.Log($"[PlacementZone:{name}] Ignored '{item.ItemName}' — placement zone itself is being held or moving.");
+            return;
+        }
+
         if (item.IsInStorage)
         {
+            candidateTimers.Remove(item);
             if (logRejection)
                 Debug.Log($"[PlacementZone:{name}] Rejected '{item.ItemName}' — item.IsInStorage is true.");
             return;
@@ -149,23 +182,84 @@ public class PlacementZone : MonoBehaviour
             return;
         }
 
-        // Ignore items still actively held by the player
         if (IsItemHeldByPlayer(item))
         {
+            candidateTimers.Remove(item);
             if (logRejection)
                 Debug.Log($"[PlacementZone:{name}] Waiting on '{item.ItemName}' — still held by player.");
             return;
         }
 
-        // Ignore items already claimed by a different PlacementZone
         PlacementZone existingZone = item.GetComponentInParent<PlacementZone>();
-        if (existingZone != null && existingZone != this) return;
+        if (existingZone != null && existingZone != this)
+        {
+            candidateTimers.Remove(item);
+            return;
+        }
 
+        if (item.TryGetComponent(out Rigidbody itemRb) && !itemRb.isKinematic)
+        {
+            if (itemRb.linearVelocity.sqrMagnitude > maxItemSpeed * maxItemSpeed)
+            {
+                candidateTimers.Remove(item);
+                return;
+            }
+        }
+
+        if (settleDelay > 0f)
+        {
+            if (!candidateTimers.TryGetValue(item, out float enterTime))
+            {
+                candidateTimers[item] = Time.time;
+                return;
+            }
+
+            if (Time.time - enterTime < settleDelay)
+            {
+                return;
+            }
+        }
+
+        candidateTimers.Remove(item);
         StickItemToSurface(item);
+    }
+
+    private bool IsZoneHeldOrMoving()
+    {
+        if (GetComponentInParent<Camera>() != null || GetComponentInParent<CharacterController>() != null)
+        {
+            return true;
+        }
+
+        if (zoneRigidbody != null)
+        {
+            if (zoneIsMovableObject && (zoneRigidbody.isKinematic || zoneRigidbody.transform.parent != null))
+            {
+                return true;
+            }
+
+            if (!zoneRigidbody.isKinematic)
+            {
+                float speedSq = zoneRigidbody.linearVelocity.sqrMagnitude;
+                float angSpeedSq = zoneRigidbody.angularVelocity.sqrMagnitude;
+                float limitSq = maxZoneSpeed * maxZoneSpeed;
+                if (speedSq > limitSq || angSpeedSq > limitSq)
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private bool IsItemHeldByPlayer(InteractableItem item)
     {
+        if (item.transform.parent != null)
+        {
+            return true;
+        }
+
         if (item.TryGetComponent(out Rigidbody rb) && rb.isKinematic)
         {
             return true;

@@ -62,7 +62,7 @@ public class PauseMenu : MonoBehaviour
     {
         Time.timeScale = 1f;
         IsPaused = false;
-        SceneManager.LoadScene(0); // Index 0 or your Main Menu scene name
+        SceneManager.LoadScene(0); 
     }
 
     private void SetPauseMenuVisible(bool visible)

@@ -238,12 +238,10 @@ public class ChecklistUI : MonoBehaviour
             img.color = new Color(0.08f, 0.08f, 0.12f, 0.95f);
         }
 
-        // Title & Section Headers (Centered)
         CreateFullWidthText("Header", checklistPanel.transform, "ROOM CHECKLIST (TAB)", titleFontSize, titleY, textLeftMargin, textRightMargin, TextAlignmentOptions.Center, Color.yellow);
         CreateFullWidthText("MinorHeader", checklistPanel.transform, "--- MINOR OBJECTIVES ---", sectionHeaderFontSize, minorHeaderY, textLeftMargin, textRightMargin, TextAlignmentOptions.Center, new Color(0.8f, 0.8f, 0.8f));
         CreateFullWidthText("MajorHeader", checklistPanel.transform, "--- MAJOR OBJECTIVES (STARS) ---", sectionHeaderFontSize, majorHeaderY, textLeftMargin, textRightMargin, TextAlignmentOptions.Center, new Color(0.8f, 0.8f, 0.8f));
 
-        // Objective Items (Left-Aligned across full interior width)
         minorTrashText = CreateFullWidthText("MinorTrash", checklistPanel.transform, "", itemFontSize, minorTrashY, textLeftMargin, textRightMargin, TextAlignmentOptions.Left, Color.white);
         minorNeededText = CreateFullWidthText("MinorNeeded", checklistPanel.transform, "", itemFontSize, minorNeededY, textLeftMargin, textRightMargin, TextAlignmentOptions.Left, Color.white);
 
@@ -258,7 +256,6 @@ public class ChecklistUI : MonoBehaviour
         go.transform.SetParent(parent, false);
 
         RectTransform rect = go.GetComponent<RectTransform>();
-        // Stretch horizontally across parent card while anchoring around Y position
         rect.anchorMin = new Vector2(0f, 0.5f);
         rect.anchorMax = new Vector2(1f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);

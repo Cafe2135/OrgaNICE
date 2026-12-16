@@ -22,7 +22,6 @@ public class LevelObjectiveManager : MonoBehaviour
     private int correctlyPlacedItems = 0;
     private int lastEvaluatedScore = -1;
 
-    // Objectives Status
     public bool MinorTrashComplete => trashCleaned >= totalTrashInLevel;
     public bool MinorNeededItemsComplete => neededItemsDiscovered >= totalNeededItemsInLevel;
     public bool AllMinorObjectivesComplete => MinorTrashComplete && MinorNeededItemsComplete;
@@ -86,21 +85,18 @@ public class LevelObjectiveManager : MonoBehaviour
     {
         int currentScore = GetCurrentScore();
 
-        // Star 1: Complete all minor objectives
         if (!Star1Earned && AllMinorObjectivesComplete)
         {
             Star1Earned = true;
             OnStarEarned?.Invoke(1);
         }
 
-        // Star 2: Place all needed items in respective placement zones
         if (!Star2Earned && correctlyPlacedItems >= totalNeededItemsInLevel)
         {
             Star2Earned = true;
             OnStarEarned?.Invoke(2);
         }
 
-        // Star 3: Reach target score threshold
         if (!Star3Earned && currentScore >= targetStar3Score)
         {
             Star3Earned = true;
@@ -153,7 +149,6 @@ public class LevelObjectiveManager : MonoBehaviour
         return scoreDisplay != null ? scoreDisplay.CurrentScore : 0;
     }
 
-    // Progress getters for UI text formatting
     public string GetTrashProgressText() => $"{trashCleaned} / {totalTrashInLevel}";
     public string GetNeededItemsProgressText() => $"{neededItemsDiscovered} / {totalNeededItemsInLevel}";
     public string GetPlacementProgressText() => $"{correctlyPlacedItems} / {totalNeededItemsInLevel}";

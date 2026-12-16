@@ -22,7 +22,6 @@ public class HeavyObjectController : MonoBehaviour
 
     void Update()
     {
-        // Block dragging heavy objects if paused, evaluating, in storage view, OR holding/inspecting an item
         if (PauseMenu.IsPaused || 
             LevelEvaluationUI.IsEvaluating || 
             StorageInteractionController.IsInStorageMode || 
@@ -32,7 +31,6 @@ public class HeavyObjectController : MonoBehaviour
             return;
         }
 
-        // Hold Left-Click to grab and drag
         if (Input.GetMouseButtonDown(0) && !isDragging)
         {
             TryStartDragging();
@@ -66,7 +64,6 @@ public class HeavyObjectController : MonoBehaviour
                 isDragging = true;
                 IsDraggingObject = true;
 
-                // Calculate relative offset from player position in local space
                 localOffsetFromPlayer = transform.InverseTransformPoint(currentMovable.transform.position);
 
                 Cursor.lockState = CursorLockMode.Locked;

@@ -48,7 +48,6 @@ public class LevelEvaluationUI : MonoBehaviour
         var mgr = LevelObjectiveManager.Instance;
         if (mgr == null) return;
 
-        // Force objective evaluation on exit
         mgr.EvaluateObjectives();
 
         int totalStars = 0;
@@ -127,10 +126,8 @@ public class LevelEvaluationUI : MonoBehaviour
             img.color = new Color(0.08f, 0.08f, 0.12f, 0.95f);
         }
 
-        // Header Title
         CreateText("Header", evalPanel.transform, "LEVEL EVALUATION", 24, new Vector2(0f, 160f), TextAlignmentOptions.Center, Color.yellow);
 
-        // Star Icons Display
         GameObject starContainer = new GameObject("StarsContainer", typeof(RectTransform));
         starContainer.transform.SetParent(evalPanel.transform, false);
         RectTransform starRect = starContainer.GetComponent<RectTransform>();
@@ -144,13 +141,10 @@ public class LevelEvaluationUI : MonoBehaviour
         star2Icon = CreateStarIcon("Star2", starContainer.transform, new Vector2(0f, 0f));
         star3Icon = CreateStarIcon("Star3", starContainer.transform, new Vector2(60f, 0f));
 
-        // Score Text
         scoreText = CreateText("ScoreText", evalPanel.transform, "FINAL SCORE: 00000", 20, new Vector2(0f, 35f), TextAlignmentOptions.Center, Color.white);
 
-        // Summary Breakdown
         summaryText = CreateText("SummaryText", evalPanel.transform, "", 15, new Vector2(0f, -30f), TextAlignmentOptions.Center, new Color(0.85f, 0.85f, 0.85f));
 
-        // Buttons
         CreateButton("RetryBtn", evalPanel.transform, "RETRY", new Vector2(-90f, -145f), RetryLevel);
         CreateButton("MenuBtn", evalPanel.transform, "MAIN MENU", new Vector2(90f, -145f), LoadMainMenu);
     }

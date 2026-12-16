@@ -32,7 +32,6 @@ public class LevelIntroPanel : MonoBehaviour
 
     void Start()
     {
-        // If persistent saving is enabled and the player already closed this before, destroy immediately
         if (rememberAcrossRestarts && PlayerPrefs.GetInt(levelPrefKey, 0) == 1)
         {
             DismissForever(restoreGameplayState: false);
@@ -54,7 +53,6 @@ public class LevelIntroPanel : MonoBehaviour
             Time.timeScale = 0f;
         }
 
-        // Unlock cursor so the player can click the close button
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
     }
@@ -84,12 +82,10 @@ public class LevelIntroPanel : MonoBehaviour
                 Time.timeScale = 1f;
             }
 
-            // Re-lock cursor for first-person gameplay
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
 
-        // Destroy the panel GameObject so it is permanently gone from the scene
         if (introPanel != null)
         {
             Destroy(introPanel);
@@ -99,7 +95,6 @@ public class LevelIntroPanel : MonoBehaviour
 
     void OnDestroy()
     {
-        // Safety fallback in case the scene unloads while paused
         if (IsIntroOpen)
         {
             IsIntroOpen = false;

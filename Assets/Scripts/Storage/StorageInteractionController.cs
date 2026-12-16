@@ -237,7 +237,6 @@ public class StorageInteractionController : MonoBehaviour
         Transform anchor = ActiveCameraAnchor;
         if (anchor == null) return;
 
-        // 1. START DRAGGING
         if (Input.GetMouseButtonDown(0) && draggedItem == null)
         {
             int clickedSlot = GetClickedInventorySlotIndex();
@@ -286,10 +285,8 @@ public class StorageInteractionController : MonoBehaviour
             }
         }
 
-        // 2. WHILE DRAGGING
         if (draggedItem != null)
         {
-            // Allow R rotation only in Drawer/Shelf mode (disabled in Cabinet mode)
             if (activeDrawer != null && Input.GetKeyDown(KeyCode.R))
             {
                 currentDragYRotation += 90f;
@@ -405,7 +402,6 @@ public class StorageInteractionController : MonoBehaviour
             targetSlot = activeCabinet.GetClosestFreeSlot(checkPoint, maxSnapDistance);
         }
 
-        // 1. Place into Drawer or Cabinet Slot
         if (targetSlot != null)
         {
             if (activeDrawer != null)
@@ -424,7 +420,6 @@ public class StorageInteractionController : MonoBehaviour
             return;
         }
 
-        // 2. Return to Inventory if dropped over UI
         if (IsPointerOverInventoryUI())
         {
             if (inventory.Items.Count < 5)
@@ -437,7 +432,6 @@ public class StorageInteractionController : MonoBehaviour
             }
         }
 
-        // 3. Fallback: Return to origin
         CancelDrag();
     }
 

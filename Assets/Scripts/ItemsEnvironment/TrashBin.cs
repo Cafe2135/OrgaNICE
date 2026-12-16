@@ -88,7 +88,6 @@ public class TrashBin : MonoBehaviour
         {
             delta = item.TrashPoints;
 
-            // Credit the trash cleanup minor objective
             if (LevelObjectiveManager.Instance != null)
             {
                 LevelObjectiveManager.Instance.ReportTrashDestroyed();

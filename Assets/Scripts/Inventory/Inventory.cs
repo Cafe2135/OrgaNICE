@@ -36,7 +36,6 @@ public class Inventory : MonoBehaviour
         return true;
     }
 
-    // Removes item entry from slot and returns the source GameObject for pulling out
     public GameObject RemoveItemAt(int index)
     {
         if (index < 0 || index >= items.Count) return null;
