@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,7 +21,9 @@ public class PlacementZone : MonoBehaviour
 
     [Header("Surface Snap Alignment")]
     [SerializeField] private bool snapToSurfaceHeight = true;
-    [SerializeField] private float surfaceYOffset = 0.005f;
+    [SerializeField] private float surfaceYOffset = 0.002f;
+    [Tooltip("Maximum height above the item's bottom a raycast surface can snap it upward (prevents snapping onto overhanging shelves).")]
+    [SerializeField] private float maxSnapUpHeight = 0.15f;
 
     [Header("Optional Scoring Reference")]
     [SerializeField] private ScoreDisplay scoreDisplay;
@@ -31,6 +34,7 @@ public class PlacementZone : MonoBehaviour
 
     private readonly List<InteractableItem> placedItems = new List<InteractableItem>();
     private readonly Dictionary<InteractableItem, float> candidateTimers = new Dictionary<InteractableItem, float>();
+    private readonly Dictionary<InteractableItem, Vector3> snappedLocalPositions = new Dictionary<InteractableItem, Vector3>();
     private Rigidbody zoneRigidbody;
     private bool zoneIsMovableObject;
 
@@ -89,17 +93,32 @@ public class PlacementZone : MonoBehaviour
 
         candidateTimers.Remove(item);
 
-        if (placedItems.Contains(item))
+        if (!placedItems.Contains(item)) return;
+
+        // Ignore spurious OnTriggerExit triggered when AlignItemToSurface snaps a stacked item
+        // near or above the top edge of a shallow trigger collider.
+        if (snappedLocalPositions.TryGetValue(item, out Vector3 lockedLocalPos))
         {
-            ReleaseItem(item);
+            Vector3 lockedWorldPos = transform.TransformPoint(lockedLocalPos);
+            float driftSq = (item.transform.position - lockedWorldPos).sqrMagnitude;
+            if (driftSq < 0.0025f) // less than 5 cm moved in world space
+            {
+                return;
+            }
         }
+
+        ReleaseItem(item);
     }
 
+    /// <summary>
+    /// Cleanly removes an item from this PlacementZone, deducts points, and unparents it.
+    /// </summary>
     public void ReleaseItem(InteractableItem item)
     {
         if (item == null) return;
 
         candidateTimers.Remove(item);
+        snappedLocalPositions.Remove(item);
 
         int index = placedItems.IndexOf(item);
         if (index != -1)
@@ -120,6 +139,7 @@ public class PlacementZone : MonoBehaviour
         if (item != null)
         {
             candidateTimers.Remove(item);
+            snappedLocalPositions.Remove(item);
 
             if (item.transform.parent == transform)
             {
@@ -152,6 +172,7 @@ public class PlacementZone : MonoBehaviour
         if (item == null) return;
         if (placedItems.Contains(item)) return;
 
+        // Prevent a movable tray/container from vacuuming up items while carried or sliding
         if (blockCaptureWhileZoneMoves && IsZoneHeldOrMoving())
         {
             candidateTimers.Remove(item);
@@ -182,6 +203,7 @@ public class PlacementZone : MonoBehaviour
             return;
         }
 
+        // Ignore items still actively held by the player
         if (IsItemHeldByPlayer(item))
         {
             candidateTimers.Remove(item);
@@ -190,6 +212,7 @@ public class PlacementZone : MonoBehaviour
             return;
         }
 
+        // Ignore items already claimed by a different PlacementZone
         PlacementZone existingZone = item.GetComponentInParent<PlacementZone>();
         if (existingZone != null && existingZone != this)
         {
@@ -197,6 +220,7 @@ public class PlacementZone : MonoBehaviour
             return;
         }
 
+        // Wait until the item stops moving and settles inside the zone
         if (item.TryGetComponent(out Rigidbody itemRb) && !itemRb.isKinematic)
         {
             if (itemRb.linearVelocity.sqrMagnitude > maxItemSpeed * maxItemSpeed)
@@ -296,6 +320,7 @@ public class PlacementZone : MonoBehaviour
         }
 
         item.transform.SetParent(transform);
+        snappedLocalPositions[item] = item.transform.localPosition;
 
         Collider[] colliders = item.GetComponentsInChildren<Collider>();
         foreach (var col in colliders)
@@ -309,21 +334,50 @@ public class PlacementZone : MonoBehaviour
 
     private void AlignItemToSurface(InteractableItem item)
     {
-        Collider itemCol = item.GetComponentInChildren<Collider>();
+        Collider itemCol = GetPrimarySolidCollider(item);
         if (itemCol == null) return;
 
         float pivotToBottom = item.transform.position.y - itemCol.bounds.min.y;
-        Vector3 rayOrigin = new Vector3(item.transform.position.x, itemCol.bounds.max.y + 0.3f, item.transform.position.z);
+        Vector3 rayOrigin = new Vector3(itemCol.bounds.center.x, itemCol.bounds.max.y + 0.02f, itemCol.bounds.center.z);
+        float rayDistance = itemCol.bounds.size.y + 0.5f;
 
-        if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, 1.5f, ~0, QueryTriggerInteraction.Ignore))
+        RaycastHit[] hits = Physics.RaycastAll(rayOrigin, Vector3.down, rayDistance, ~0, QueryTriggerInteraction.Ignore);
+        if (hits.Length == 0) return;
+
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        float maxAllowedSurfaceY = itemCol.bounds.min.y + maxSnapUpHeight;
+
+        foreach (RaycastHit hit in hits)
         {
-            if (!hit.collider.transform.IsChildOf(item.transform))
+            if (hit.collider == null || hit.collider.transform.IsChildOf(item.transform))
+                continue;
+
+            // Skip overhanging shelves or surfaces far above the item's bottom
+            if (hit.point.y > maxAllowedSurfaceY)
+                continue;
+
+            float targetY = hit.point.y + pivotToBottom + surfaceYOffset;
+            if (Mathf.Abs(targetY - item.transform.position.y) > 0.002f)
             {
                 Vector3 snappedPos = item.transform.position;
-                snappedPos.y = hit.point.y + pivotToBottom + surfaceYOffset;
+                snappedPos.y = targetY;
                 item.transform.position = snappedPos;
             }
+            return;
         }
+    }
+
+    private Collider GetPrimarySolidCollider(InteractableItem item)
+    {
+        Collider[] colliders = item.GetComponentsInChildren<Collider>();
+        foreach (var col in colliders)
+        {
+            if (col != null && !col.isTrigger)
+                return col;
+        }
+
+        return colliders.Length > 0 ? colliders[0] : null;
     }
 
     public bool IsItemInCorrectZone(InteractableItem item)
